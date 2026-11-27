@@ -1,13 +1,13 @@
 // Nebula Player — Electron main process.
-// Owns the window, the nebula:// protocol (so the website's Play button can launch a game),
-// installed game packages, and every network call to a Nebula platform server.
+// The player only runs games. Players find games, log in and edit avatars on the website; its Play
+// button opens nebula://play/<game>?t=<ticket>&h=<site>. The player signs in with that one-time ticket,
+// downloads (or updates) the game from the site, and runs it. Opened on its own, it just points to the website.
 const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const Physics = require('./renderer/js/physics.js');
 
 const PROTOCOL = 'nebula';
-const BUNDLED_GAMES = path.join(__dirname, 'games');
 const USER_GAMES = () => path.join(app.getPath('userData'), 'games'); // games downloaded from a platform
 const GAME_ID = /^[a-z0-9-]{1,48}$/;
 const TICKET = /^[A-Za-z0-9_-]{20,100}$/;
@@ -17,9 +17,11 @@ const MAX_THUMB_BYTES = 512 * 1024;
 // ---- trusted platform hosts ------------------------------------------------
 // Only these servers may hand the app a ticket, a game or an avatar. Edit platform.json
 // (or set NEBULA_HOSTS="https://a.example,https://b.example") to add your deployment.
+function platformConfig() {
+  try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'platform.json'), 'utf8')); } catch { return {}; }
+}
 function trustedHosts() {
-  let list = [];
-  try { list = JSON.parse(fs.readFileSync(path.join(__dirname, 'platform.json'), 'utf8')).hosts || []; } catch { /* none */ }
+  let list = platformConfig().hosts || [];
   if (process.env.NEBULA_HOSTS) list = list.concat(process.env.NEBULA_HOSTS.split(','));
   return list.map(normalizeHost).filter(Boolean);
 }
@@ -52,10 +54,9 @@ function parseLaunchUrl(raw) {
     if (parts[0] !== 'play' || !GAME_ID.test(parts[1] || '')) return null;
     const req = { id: parts[1] };
     const t = u.searchParams.get('t'), h = u.searchParams.get('h');
-    if (t && h && TICKET.test(t)) {
-      if (isTrusted(h)) { req.ticket = t; req.host = normalizeHost(h); }
-      else req.notice = 'This link came from a server Nebula Player does not trust, so you are playing offline.';
-    }
+    if (t && h && TICKET.test(t) && isTrusted(h)) { req.ticket = t; req.host = normalizeHost(h); }
+    else if (t && h) req.error = 'This Play link came from a website Nebula Player does not trust.';
+    else req.error = 'Log in on the Nebula website and press Play on a game.';
     return req;
   } catch { return null; }
 }
@@ -87,7 +88,7 @@ if (!app.requestSingleInstanceLock()) {
 
 function createWindow() {
   win = new BrowserWindow({
-    width: 1280, height: 760, minWidth: 800, minHeight: 500,
+    width: 1280, height: 760, show: false, minWidth: 800, minHeight: 500,
     backgroundColor: '#1a1c2c',
     title: 'Nebula Player',
     icon: path.join(__dirname, 'build', 'icon.png'),
@@ -95,6 +96,7 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  win.once('ready-to-show', () => { win.show(); if (pendingLaunch || process.argv.includes('--fullscreen')) win.maximize(); });
   win.webContents.on('did-finish-load', () => {
     if (pendingLaunch) { win.webContents.send('launch', pendingLaunch); pendingLaunch = null; }
   });
@@ -109,44 +111,16 @@ function createWindow() {
 app.on('window-all-closed', () => app.quit());
 
 // ---- local game packages ---------------------------------------------------
-function gameDirs() {
-  const dirs = [BUNDLED_GAMES];
-  if (fs.existsSync(USER_GAMES())) dirs.push(USER_GAMES());
-  return dirs;
-}
+function gameDirs() { return fs.existsSync(USER_GAMES()) ? [USER_GAMES()] : []; } // games are downloaded from the platform
 
 function findGame(id) {
   if (!GAME_ID.test(id)) throw new Error('bad game id');
-  // downloaded copies win over bundled ones (they are newer)
-  for (const dir of gameDirs().slice().reverse()) {
+  for (const dir of gameDirs()) {
     const file = path.join(dir, id, 'game.json');
     if (fs.existsSync(file)) return { dir: path.join(dir, id), game: JSON.parse(fs.readFileSync(file, 'utf8')) };
   }
   return null;
 }
-
-function readGame(id) {
-  const hit = findGame(id);
-  if (!hit) throw new Error('game not installed: ' + id);
-  return hit.game;
-}
-
-ipcMain.handle('games:list', () => {
-  const ids = new Set();
-  for (const dir of gameDirs()) for (const id of fs.readdirSync(dir)) if (GAME_ID.test(id)) ids.add(id);
-  const out = [];
-  for (const id of ids) {
-    try {
-      const { dir, game: g } = findGame(id);
-      const thumbFile = path.join(dir, 'thumb.png');
-      const thumb = fs.existsSync(thumbFile) ? 'data:image/png;base64,' + fs.readFileSync(thumbFile).toString('base64') : null;
-      out.push({ id: g.id, title: g.title, author: g.author, blurb: g.blurb, genre: g.genre, mode: g.mode || 'race', theme: g.theme, thumb });
-    } catch { /* skip broken package */ }
-  }
-  return out;
-});
-
-ipcMain.handle('games:load', (_e, id) => readGame(String(id)));
 
 // ---- platform ----------------------------------------------------------------
 async function fetchCapped(url, opts, cap) {
@@ -184,24 +158,26 @@ async function installGame(host, id, version) {
   return game;
 }
 
-// Start a game. With a ticket from a trusted host: sign in, fetch the avatar, install/update the game.
+// Start a game: sign in with the ticket, fetch the avatar, install/update the game, return it.
 ipcMain.handle('platform:start', async (_e, req) => {
   const id = String(req && req.id || '');
-  if (!GAME_ID.test(id)) throw new Error('bad game id');
-  if (req.ticket && req.host && isTrusted(req.host) && TICKET.test(req.ticket)) {
-    try {
-      const host = normalizeHost(req.host);
-      const s = await api(host, '/api/play/session', { ticket: req.ticket, gameId: id });
-      const game = await installGame(host, id, s.gameVersion);
-      return { game, online: true, user: s.user, avatar: s.avatar, host, ticket: req.ticket };
-    } catch (err) {
-      const local = findGame(id);
-      if (!local) throw new Error('Could not reach the Nebula server and the game is not installed: ' + err.message);
-      return { game: local.game, online: false, notice: 'Playing offline: ' + err.message };
-    }
-  }
-  return { game: readGame(id), online: false, notice: req.notice };
+  if (!GAME_ID.test(id)) throw new Error('That Play link is broken.');
+  if (req.error) throw new Error(req.error);
+  if (!(req.ticket && req.host && isTrusted(req.host) && TICKET.test(req.ticket))) throw new Error('Log in on the Nebula website and press Play on a game.');
+  const host = normalizeHost(req.host);
+  const s = await api(host, '/api/play/session', { ticket: req.ticket, gameId: id });
+  const game = await installGame(host, id, s.gameVersion);
+  const thumbFile = path.join(USER_GAMES(), id, 'thumb.png');
+  const thumb = fs.existsSync(thumbFile) ? 'data:image/png;base64,' + fs.readFileSync(thumbFile).toString('base64') : null;
+  return { game, thumb, online: true, user: s.user, avatar: s.avatar, host, ticket: req.ticket, playToken: s.playToken };
 });
+
+ipcMain.handle('app:site', () => {
+  const site = normalizeHost(platformConfig().site || trustedHosts()[0] || '');
+  if (site) shell.openExternal(site);
+  return site;
+});
+ipcMain.handle('app:quit', () => app.quit());
 
 ipcMain.handle('platform:result', async (_e, r) => {
   if (!r || !isTrusted(r.host) || !TICKET.test(String(r.ticket))) throw new Error('not signed in');

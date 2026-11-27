@@ -7,12 +7,15 @@
 //   coin, teleport, zone                                                       - triggers (no collision)
 //   deco                                                                       - scenery
 // Any part may also have: to + period (it moves back and forth), tag + hidden (switched by buttons).
-// Game modes: race (touch the finish), collect (pick up `goal` coins), survive (last `goal` seconds in a row).
+// Game modes: race (touch the finish), collect (pick up `goal` coins), survive (last `goal` seconds in a row),
+// hangout (no goal: an online social space).
+// Parts may set material: plastic (default), studs, neon, grass, wood, slate, sand.
 (function (root) {
   const SOLID = { block: 1, bounce: 1, checkpoint: 1, finish: 1, mover: 1, vanish: 1, conveyor: 1, button: 1, boost: 1 };
   const TYPES = ['block', 'checkpoint', 'finish', 'bounce', 'conveyor', 'vanish', 'mover', 'button', 'boost',
     'kill', 'spinner', 'coin', 'teleport', 'zone', 'deco'];
-  const MODES = ['race', 'collect', 'survive'];
+  const MODES = ['race', 'collect', 'survive', 'hangout'];
+  const MATERIALS = ['plastic', 'studs', 'neon', 'grass', 'wood', 'slate', 'sand'];
   const PLAYER = { w: 1.0, h: 2.0 }; // collision box: 1 x 2 x 1, feet at pos.y
 
   const DEFAULTS = {
@@ -50,6 +53,8 @@
         else if (!isNum(v) || v < lim[0] || v > lim[1]) bad(`physics.${k} must be between ${lim[0]} and ${lim[1]}`);
       }
     }
+    if (g.theme != null && g.theme.material != null && !MATERIALS.includes(g.theme.material)) bad('theme.material must be one of ' + MATERIALS.join(', '));
+    if (g.maxPlayers != null && !(Number.isInteger(g.maxPlayers) && g.maxPlayers >= 1 && g.maxPlayers <= 30)) bad('maxPlayers must be 1 to 30');
     if (g.theme != null) for (const k of ['sky', 'fog', 'star', 'block', 'accent']) if (g.theme[k] != null && !HEX.test(g.theme[k])) bad(`theme.${k} must be a #rrggbb colour`);
     g.parts.forEach((p, i) => {
       if (errors.length >= 20) return;
@@ -62,6 +67,7 @@
       if (p.target != null && !vec(p.target, 10000)) bad(at + ': target must be [x, y, z]');
       if (p.push != null && !vec(p.push, 50)) bad(at + ': push must be [x, y, z]');
       if (p.color != null && !HEX.test(p.color)) bad(at + ': color must be #rrggbb');
+      if (p.material != null && !MATERIALS.includes(p.material)) bad(at + ': material must be one of ' + MATERIALS.join(', '));
       for (const k of ['period', 'speed', 'phase', 'power', 'index', 'gravity', 'boost'])
         if (p[k] != null && (!isNum(p[k]) || Math.abs(p[k]) > 1000)) bad(`${at}: ${k} must be a number`);
       if (p.period != null && p.period < 0.2) bad(at + ': period must be at least 0.2');
@@ -82,7 +88,7 @@
     const parts = game.parts.map((p, i) => ({
       i, type: p.type || 'block',
       base: p.pos.slice(), pos: p.pos.slice(), size: p.size.slice(),
-      color: p.color, to: p.to, period: p.period || 4, phase: p.phase || 0,
+      color: p.color, material: p.material, to: p.to, period: p.period || 4, phase: p.phase || 0,
       push: p.push || [0, 0, 0], power: p.power, speed: p.speed != null ? p.speed : 1.5,
       index: p.index, target: p.target, gravity: p.gravity, boost: p.boost,
       tag: p.tag, targets: p.targets || [], action: p.action || 'toggle',
@@ -336,7 +342,7 @@
   // reset button: break the character and respawn at the last checkpoint
   function reset(world) { const ev = []; if (!world.finished && world.player.freeze <= 0) die(world, ev); return ev; }
 
-  const api = { makeWorld, step, groundBelow, validateGame, reset, PLAYER, DEFAULTS, SOLID, TYPES, MODES };
+  const api = { makeWorld, step, groundBelow, validateGame, reset, MATERIALS, PLAYER, DEFAULTS, SOLID, TYPES, MODES };
   root.NB = root.NB || {};
   root.NB.Physics = api;
   if (typeof module !== 'undefined') module.exports = api;

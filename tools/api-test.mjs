@@ -76,7 +76,7 @@ r = await a('GET', '/api/leaderboard?game=launchpad');
 ok(r.data.rows.length >= 1 && r.data.rows[0].name === name, 'leaderboard shows the run');
 r = await a('GET', '/api/games');
 const lp = r.data.games.find(g => g.id === 'launchpad');
-ok(lp.plays >= 1 && lp.clears >= 1 && r.data.games.length === 7, 'game list carries plays and clears');
+ok(lp.plays >= 1 && lp.clears >= 1 && r.data.games.length === 8, 'game list carries plays and clears');
 // collect game needs the coins
 r = await a('POST', '/api/play/ticket', { gameId: 'coin-canyon' });
 await app('POST', '/api/play/session', { ticket: r.data.ticket, gameId: 'coin-canyon' });

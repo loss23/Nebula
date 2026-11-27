@@ -2,36 +2,32 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:*">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:* wss:">
   <title>Nebula Player</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- LIBRARY -->
-  <section id="library" class="screen" hidden>
-    <header class="top">
-      <div class="brand"><span class="mark"></span>Nebula <small>Player</small></div>
-      <div class="acct">Logged in as: <b id="who">Guest</b> &nbsp;|&nbsp; <span class="dust">Stardust: <b id="stardust">0</b></span></div>
-    </header>
-    <nav class="tabs"><span class="tab on">My Games</span><span class="spacer"></span><button class="lnk" data-set="style">Graphics: Classic</button><button class="lnk" data-set="shadows">Shadows: On</button></nav>
-    <main class="library">
-      <div class="box">
-        <div class="box-head">Installed Games</div>
-        <div id="games" class="grid"></div>
-      </div>
-      <p class="tip">Tip: press <b>Play</b> on any game on the Nebula website and it opens right here.</p>
-    </main>
-    <footer class="foot">Nebula Player 0.2 · WASD move · Space jump · Right-drag turn · Wheel zoom · R reset · M mute</footer>
+  <!-- IDLE: opened without a game -->
+  <section id="idle" class="screen" hidden>
+    <div class="idle-box">
+      <div class="brand big"><span class="mark"></span>Nebula</div>
+      <h1>Nebula Player is installed</h1>
+      <p id="idle-msg">To play, go to the Nebula website, log in and press <b>Play</b> on any game. It opens right here.</p>
+      <button class="btn blue" id="btn-site">Go to the Nebula website</button>
+      <p class="ver">Nebula Player 0.3</p>
+    </div>
   </section>
 
-  <!-- LOADING -->
+  <!-- LOADING (2016 style: game name, creator, spinner, status) -->
   <section id="loading" class="screen" hidden>
+    <div class="load-thumb" id="load-thumb"></div>
     <div class="loading-box">
-      <div class="brand big"><span class="mark"></span>Nebula</div>
-      <div id="loading-title" class="loading-title">Loading...</div>
-      <div class="bar"><i></i></div>
-      <div id="loading-note" class="loading-note"></div>
+      <div id="loading-title" class="loading-title">Starting Nebula...</div>
+      <div id="loading-by" class="loading-by"></div>
+      <div class="spin" aria-hidden="true"></div>
+      <div id="loading-note" class="loading-note">Authenticating...</div>
     </div>
+    <div class="load-brand"><span class="mark"></span>Nebula</div>
   </section>
 
   <!-- PLAY -->
@@ -62,7 +58,7 @@
           </table>
           <div id="finish-note" class="note"></div>
           <button id="btn-again" class="btn green">Play Again</button>
-          <button id="btn-library" class="btn">Back to Games</button>
+          <button id="btn-library" class="btn">Leave Game</button>
         </div>
       </div>
     </div>
@@ -74,6 +70,7 @@
   <script src="js/gfx.js"></script>
   <script src="js/avatar.js"></script>
   <script src="js/hud.js"></script>
+  <script src="js/net.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/input.js"></script>
   <script src="js/app.js"></script>

@@ -13,6 +13,7 @@
   M.S = (x, y, z) => { const m = M.ident(); m[0] = x; m[5] = y; m[10] = z; return m; };
   M.RY = a => { const m = M.ident(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[2] = -s; m[8] = s; m[10] = c; return m; };
   M.RX = a => { const m = M.ident(), c = Math.cos(a), s = Math.sin(a); m[5] = c; m[6] = s; m[9] = -s; m[10] = c; return m; };
+  M.RZ = a => { const m = M.ident(), c = Math.cos(a), s = Math.sin(a); m[0] = c; m[1] = s; m[4] = -s; m[5] = c; return m; };
   M.chain = (...ms) => ms.reduce((a, b) => M.mul(a, b));
   M.perspective = (fovy, aspect, near, far) => {
     const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far), m = new Float32Array(16);

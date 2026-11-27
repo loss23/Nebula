@@ -14,6 +14,7 @@ const { DatabaseSync } = require('node:sqlite');
 const ROOT = path.join(__dirname, '..');
 const Physics = require(path.join(ROOT, 'engine/renderer/js/physics.js'));
 const Items = require(path.join(ROOT, 'engine/renderer/js/items.js'));
+const { createRealtime } = require('./realtime.js');
 
 const PORT = Number(process.env.PORT) || 8080;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
@@ -34,12 +35,14 @@ for (const id of fs.readdirSync(GAMES_DIR)) {
   if (!v.ok) { console.warn(`skipping ${id}: ${v.errors.join('; ')}`); continue; }
   games.set(g.id, {
     id: g.id, title: g.title, author: g.author, genre: g.genre, blurb: g.blurb, mode: g.mode || 'race', goal: g.goal || null,
-    difficulty: g.difficulty || 1, version: g.version || 1, minTime: g.minTime || 3,
+    difficulty: g.difficulty || 1, version: g.version || 1, minTime: g.minTime || 3, maxPlayers: g.maxPlayers || (g.mode === 'hangout' ? 16 : 1),
     coins: g.parts.filter(p => p.type === 'coin').length, checkpoints: g.parts.filter(p => p.type === 'checkpoint').length,
     parts: g.parts.length, doubleJump: !!(g.physics && g.physics.doubleJump), lowGravity: !!(g.physics && g.physics.gravity < 30),
     hasThumb: fs.existsSync(path.join(GAMES_DIR, id, 'thumb.png')),
   });
 }
+
+const realtime = createRealtime({ games });
 
 // ---------- database ----------
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -251,13 +254,19 @@ const routes = {
   'GET /api/games': () => {
     const plays = Object.fromEntries(SQL.plays.all().map(r => [r.game_id, r.n]));
     const clears = Object.fromEntries(SQL.clears.all().map(r => [r.game_id, r]));
-    return { games: [...games.values()].map(g => ({ ...g, plays: plays[g.id] || 0, clears: clears[g.id] ? clears[g.id].n : 0, players: clears[g.id] ? clears[g.id].players : 0 })) };
+    return { games: [...games.values()].map(g => ({ ...g, plays: plays[g.id] || 0, clears: clears[g.id] ? clears[g.id].n : 0, players: clears[g.id] ? clears[g.id].players : 0, playing: realtime.playing(g.id) })) };
   },
 
   'GET /api/leaderboard': ({ url }) => {
     const g = games.get(url.searchParams.get('game'));
     if (!g) fail(404, 'No such game.');
     return { game: g.id, mode: g.mode, rows: SQL.board.all(g.id).map((r, i) => ({ rank: i + 1, name: r.name, best: r.best, clears: r.clears })) };
+  },
+
+  'GET /api/servers': ({ url }) => {
+    const g = games.get(url.searchParams.get('game'));
+    if (!g) fail(404, 'No such game.');
+    return { game: g.id, servers: realtime.servers(g.id) };
   },
 
   // Website -> app hand-off: a one-time ticket inside the nebula:// link.
@@ -284,8 +293,10 @@ const playRoutes = {
     if (row.started) fail(409, 'This play link was already used. Press Play on the website again.');
     SQL.startTicket.run(now(), sha(t));
     const user = SQL.userById.get(row.user_id);
-    const m = me(user);
-    return { user: { name: m.name, stardust: m.stardust }, avatar: m.avatar, gameVersion: games.get(row.game_id).version };
+    const m = me(user), g = games.get(row.game_id);
+    const out = { user: { name: m.name, stardust: m.stardust }, avatar: m.avatar, gameVersion: g.version };
+    if (g.mode === 'hangout') out.playToken = realtime.issue(user, m.avatar, g.id); // for the realtime connection
+    return out;
   },
 
   'POST /api/play/result': ({ body }) => {
@@ -384,6 +395,12 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) res.writeHead(status, { 'content-type': 'application/json; charset=utf-8' });
     res.end(JSON.stringify({ error: status === 500 ? 'Something went wrong.' : err.message }));
   }
+});
+
+server.on('upgrade', (req, socket) => {
+  const url = new URL(req.url, 'http://x');
+  if (url.pathname === '/ws') return realtime.handleUpgrade(req, socket, url);
+  socket.destroy();
 });
 
 server.listen(PORT, () => console.log(`Nebula platform on :${PORT} with ${games.size} games (data in ${DATA_DIR})`));

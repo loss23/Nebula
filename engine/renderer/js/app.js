@@ -22,22 +22,24 @@
 
   // ---------- data source: Electron bridge, or plain fetch when opened in a dev browser ----------
   const source = root.nebula || {
-    listGames: () => fetch('../games/index.json').then(r => r.json()),
+    // dev only: in a plain browser the renderer talks to the server directly (the app does this in its main process)
     async start(req) {
-      if (req.ticket && req.host) { // dev only: the Electron build does this in the main process, with a host allowlist
+      if (req.ticket && req.host) {
         const r = await fetch(req.host + '/api/play/session', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ticket: req.ticket, gameId: req.id }) });
         const s = await r.json();
         if (!r.ok) throw new Error(s.error);
         const game = await (await fetch(`${req.host}/games/${req.id}/game.json`)).json();
-        return { game, online: true, user: s.user, avatar: s.avatar, host: req.host, ticket: req.ticket };
+        return { game, thumb: null, online: true, user: s.user, avatar: s.avatar, host: req.host, ticket: req.ticket, playToken: s.playToken };
       }
-      return { game: await (await fetch(`../games/${req.id}/game.json`)).json(), online: false };
+      return { game: await (await fetch(`../games/${req.id}/game.json`)).json(), thumb: `../games/${req.id}/thumb.png`, online: false };
     },
     async report(r) {
       const res = await fetch(r.host + '/api/play/result', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(r) });
       const d = await res.json(); if (!res.ok) throw new Error(d.error); return d;
     },
     onLaunch: () => {},
+    openSite: async () => null,
+    quit: async () => idle(),
   };
 
   // ---------- themes ----------
@@ -67,31 +69,12 @@
 
   // ---------- screens ----------
   function show(id) { for (const el of document.querySelectorAll('.screen')) el.hidden = el.id !== id; }
-  const MODE_LABEL = { race: 'Race', collect: 'Collect', survive: 'Survive' };
 
-  async function showLibrary() {
+  // opened without a game: point people to the website, like the 2016 client
+  function idle(message) {
     stopSession();
-    show('library');
-    $('#stardust').textContent = store.get('stardust', 0);
-    const who = store.get('user', null);
-    $('#who').textContent = who ? who : 'Guest';
-    const grid = $('#games');
-    grid.innerHTML = '';
-    let games = [];
-    try { games = await source.listGames(); } catch (e) { grid.textContent = 'Could not read installed games.'; return; }
-    for (const g of games) {
-      const card = document.createElement('button');
-      card.className = 'card';
-      card.innerHTML = `<div class="thumb"></div><div class="card-title"></div><div class="card-meta"></div><div class="card-best"></div>`;
-      const src = g.thumb || (!root.nebula && g.hasThumb ? `../games/${g.id}/thumb.png` : null);
-      if (src) { const img = new Image(); img.alt = ''; img.src = src; card.querySelector('.thumb').appendChild(img); }
-      card.querySelector('.card-title').textContent = g.title;
-      card.querySelector('.card-meta').textContent = `${MODE_LABEL[g.mode || 'race']} · ${g.genre}`;
-      const best = store.get('best.' + g.id, null);
-      card.querySelector('.card-best').textContent = best ? `Best: ${NB.HUD.fmt(best)}` : 'Not cleared yet';
-      card.addEventListener('click', () => { NB.Audio.unlock(); NB.Audio.play('click'); launch({ id: g.id }); });
-      grid.appendChild(card);
-    }
+    show('idle');
+    if (message) $('#idle-msg').textContent = message;
   }
 
   // ---------- session ----------
@@ -100,15 +83,28 @@
   async function launch(req) {
     stopSession();
     show('loading');
-    $('#loading-title').textContent = req.ticket ? 'Signing in...' : 'Loading...';
-    $('#loading-note').textContent = '';
+    $('#loading-title').textContent = 'Starting Nebula...';
+    $('#loading-by').textContent = '';
+    $('#load-thumb').style.backgroundImage = '';
+    const note = $('#loading-note');
+    note.className = 'loading-note';
+    note.textContent = req.ticket ? 'Authenticating...' : 'Loading...';
+    if (req.error && root.nebula) { idle(req.error); return; }
     let s;
     try { s = await source.start(req); }
-    catch (e) { $('#loading-title').textContent = 'Could not start the game'; $('#loading-note').textContent = String(e.message || e); setTimeout(showLibrary, 3500); return; }
-    if (s.online && s.user) { store.set('user', s.user.name); store.set('avatar', s.avatar); }
+    catch (e) {
+      note.className = 'loading-note err';
+      note.textContent = String(e.message || e);
+      setTimeout(() => idle(String(e.message || e)), 4000);
+      return;
+    }
     $('#loading-title').textContent = s.game.title;
-    $('#loading-note').textContent = s.notice || (s.online ? `Signed in as ${s.user.name}` : '');
-    await new Promise(r => setTimeout(r, s.notice ? 1600 : 500));
+    $('#loading-by').textContent = 'By ' + (s.game.author || 'Nebula');
+    if (s.thumb && /^(data:image\/png;base64,|\.\.\/games\/|https?:)/.test(s.thumb)) $('#load-thumb').style.backgroundImage = `url("${s.thumb.replace(/"/g, '')}")`;
+    note.textContent = s.online && s.user ? `Welcome, ${s.user.name}!` : '';
+    await new Promise(r => setTimeout(r, 500));
+    note.textContent = s.game.mode === 'hangout' ? 'Joining server...' : 'Loading game...';
+    await new Promise(r => setTimeout(r, 600));
     startSession(s);
   }
 
@@ -119,18 +115,39 @@
     const theme = prepTheme(game.theme);
     const renderer = (session && session.renderer) || new NB.Renderer(canvas);
     const world = P.makeWorld(game);
-    const avatar = start.online ? start.avatar : (store.get('avatar', null) || NB.Items.DEFAULT_AVATAR);
-    NB.HUD.mount($('#hud'));
+    const avatar = start.online ? start.avatar : NB.Items.DEFAULT_AVATAR;
+    const hang = world.mode === 'hangout';
+    NB.HUD.mount($('#hud'), { mode: world.mode, onChat: text => sendChat(text) });
     session = {
       start, game, theme, world, renderer, avatar,
-      player: start.online && start.user ? start.user.name : store.get('user', null),
+      player: start.online && start.user ? start.user.name : 'Guest',
       trail: new NB.Avatar.Trail(avatar && avatar.trail),
       clouds: theme.clouds ? makeClouds(41) : [],
       cam: { yaw: game.cameraYaw || 0, pitch: 0.42, dist: 14, target: world.player.pos.slice(), eye: [0, 0, 0] },
       acc: 0, last: performance.now(), raf: 0, paused: false, walk: 0, pendingJump: false,
       banner: { text: '', t: 0 }, flash: 0, hint: 'WASD move · Space jump · Right-drag turn · Wheel zoom · Esc menu', hintT: 7,
       debris: [], shield: 1.6, deathAt: null,
+      anim: new NB.Avatar.Animator(), emote: '', bubble: null, net: null,
     };
+    if (hang) {
+      if (start.online && start.playToken) {
+        NB.HUD.chatLine(null, 'Connecting to the server...', true);
+        session.net = new NB.Net(start.host, start.playToken, {
+          welcome: m => NB.HUD.chatLine(null, `Welcome to ${game.title}! You are in server #${m.room}. Press / to chat.`, true),
+          chat: (p, text, mine) => {
+            const name = mine ? session.player : p && p.name;
+            NB.HUD.chatLine(name, text);
+            const until = performance.now() + 7000;
+            if (mine) session.bubble = { text, until }; else if (p) p.bubble = { text, until };
+          },
+          sys: m => NB.HUD.chatLine(null, m, true),
+          close: () => { if (!session.dead) NB.HUD.chatLine(null, 'Disconnected from the server.', true); },
+        });
+      } else {
+        NB.HUD.chatLine(null, 'Not connected: you are on your own in this server.', true);
+      }
+    }
+    if (hang) session.hint = 'WASD move · Space jump · / chat · try /e dance · Right-drag turn';
     if (world.mode === 'collect') session.banner = { text: `Collect ${world.goal} coins!`, t: 2.4, color: '#f5cd30' };
     if (world.mode === 'survive') session.banner = { text: `Survive ${world.goal} seconds!`, t: 2.4, color: '#ff8a5c' };
     NB.Input.attach(canvas);
@@ -144,6 +161,8 @@
     NB.Audio.stopMusic();
     if (document.pointerLockElement) document.exitPointerLock();
     $('#pause').hidden = true; $('#finish').hidden = true;
+    if (session.net) session.net.close();
+    NB.HUD.placeTags([]);
     session.dead = true; // the renderer (and its GL context) is reused by the next session
   }
 
@@ -191,6 +210,7 @@
     const dt = Math.min(0.05, (now - s.last) / 1000);
     s.last = now; s.dt = dt;
     const inp = NB.Input.poll();
+    if (NB.HUD.isTyping()) { inp.fwd = inp.right = inp.turn = 0; inp.jump = inp.jumpHeld = false; inp.reset = false; }
     if (!s.paused) {
       const cam = s.cam;
       cam.yaw -= inp.lookX * 0.004 + inp.turn * 2.2 * dt;
@@ -211,7 +231,12 @@
       const pl = s.world.player;
       if (frozeBefore && pl.freeze <= 0) { s.shield = 1.6; s.deathAt = null; } // respawned
       const speed = Math.hypot(pl.vel[0], pl.vel[2]);
-      s.walk += speed * dt * 0.9;
+      if (s.emote && (speed > 1 || !pl.grounded)) s.emote = ''; // moving cancels an emote
+      s.swing = s.anim.update(dt, speed, pl.grounded);
+      if (s.net) {
+        s.net.update(dt);
+        if (pl.freeze <= 0) s.net.send(pl, !pl.grounded ? 'air' : speed > 1 ? 'walk' : 'idle', s.emote);
+      }
       if (pl.freeze <= 0) s.trail.update(dt, pl.pos, speed > 1 || !pl.grounded);
       updateDebris(s, dt);
       s.shield = Math.max(0, s.shield - dt);
@@ -220,7 +245,7 @@
       s.hintT -= dt;
     }
     draw(s);
-    NB.HUD.update({ world: s.world, game: s.game, banner: s.banner, player: s.player, hint: s.hintT > 0 ? s.hint : '', flash: s.flash });
+    NB.HUD.update({ world: s.world, game: s.game, banner: s.banner, player: s.player, others: s.net ? [...s.net.players.values()].map(o => o.name) : [], hint: s.hintT > 0 ? s.hint : '', flash: s.flash });
     s.raf = requestAnimationFrame(frame);
   }
 
@@ -240,7 +265,7 @@
     cam.eye = [cam.target[0] + Math.sin(cam.yaw) * cp * cam.dist, cam.target[1] + Math.sin(cam.pitch) * cam.dist, cam.target[2] + Math.cos(cam.yaw) * cp * cam.dist];
     r.begin(cam, s.theme, cam.target);
 
-    for (const c of s.clouds) r.box(M.chain(M.T(...c.pos), M.S(...c.size)), [1, 1, 1], { glow: 0.55, shadow: false });
+    for (const c of s.clouds) r.box(M.chain(M.T(...c.pos), M.S(...c.size)), [1, 1, 1], { glow: 0.55, shadow: false, material: 'plastic' });
 
     for (const p of w.parts) {
       const col = partColor(s, p);
@@ -268,7 +293,8 @@
       if (p.type === 'finish') glow = 0.15;
       if (p.type === 'boost') glow = 0.25 + 0.25 * Math.sin(t * 8);
       if (p.type === 'button') glow = p.lit > 0 ? 0.9 : 0.1;
-      r.box(model, col, { glow, studs: p.type !== 'kill' && p.type !== 'spinner', alpha: p.type === 'vanish' && p.timer > 2.4 ? 0.7 : 1 });
+      const material = p.type === 'kill' || p.type === 'spinner' ? 'neon' : p.material || s.theme.material || 'plastic';
+      r.box(model, col, { glow, material, alpha: p.type === 'vanish' && p.timer > 2.4 ? 0.7 : 1 });
       if (p.type === 'checkpoint') drawFlag(r, p, p.index <= w.checkpoint);
       if (p.type === 'finish' && w.mode === 'race') drawArch(r, p, t);
       if (p.type === 'boost') drawArrow(r, p);
@@ -282,25 +308,62 @@
       }
     }
     if (pl.freeze <= 0) {
-      const moving = Math.hypot(pl.vel[0], pl.vel[2]) > 0.5 && pl.grounded;
       NB.Avatar.draw(r, M.chain(M.T(pl.pos[0], pl.pos[1], pl.pos[2]), M.RY(pl.facing)), s.avatar,
-        { swing: pl.grounded ? (moving ? Math.sin(s.walk * 1.6) * 0.8 : 0) : -0.5, air: !pl.grounded });
+        { swing: s.swing || 0, air: !pl.grounded, emote: s.emote, t });
       s.trail.draw(r);
       if (s.shield > 0) { // spawn shield: a shimmering bubble while you get your bearings
         const a = 0.12 + 0.08 * Math.sin(t * 18);
         r.box(M.chain(M.T(pl.pos[0], pl.pos[1] + 1.15, pl.pos[2]), M.S(1.9, 2.7, 1.9)), [0.45, 0.8, 1], { alpha: a, glow: 1, studs: false });
       }
     }
+    if (s.net) for (const o of s.net.players.values()) {
+      if (!o.pos) continue;
+      NB.Avatar.draw(r, M.chain(M.T(o.pos[0], o.pos[1], o.pos[2]), M.RY(o.facing)), o.avatar,
+        { swing: o.animator.swing, air: o.anim === 'air', emote: o.emote, t: t + o.id });
+      o.trail.draw(r);
+    }
     for (const d of s.debris) {
       r.box(M.chain(M.T(...d.p), M.RX(d.a[0]), M.RY(d.a[1]), M.S(...d.s)), d.c, { studs: false, alpha: d.life < 0.4 ? d.life / 0.4 : 1 });
     }
     r.end();
+    placeTags(s);
+  }
+
+  // name tags + chat bubbles: project head positions to the screen
+  function placeTags(s) {
+    const vp = s.renderer.lastVP, c = s.renderer.canvas, W = c.clientWidth, H = c.clientHeight, now = performance.now();
+    const proj = p => {
+      const x = vp[0] * p[0] + vp[4] * p[1] + vp[8] * p[2] + vp[12], y = vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13];
+      const w = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
+      return w <= 0.1 ? null : [(x / w * 0.5 + 0.5) * W, (1 - (y / w * 0.5 + 0.5)) * H, w];
+    };
+    const list = [];
+    const pl = s.world.player;
+    const mine = s.bubble && s.bubble.until > now ? s.bubble.text : '';
+    if (s.net || mine) {
+      const q = pl.freeze <= 0 ? proj([pl.pos[0], pl.pos[1] + 2.9, pl.pos[2]]) : null;
+      list.push({ key: 'me', me: true, name: s.player, visible: !!q && !!mine, x: q ? q[0] : 0, y: q ? q[1] : 0, bubble: mine });
+    }
+    if (s.net) for (const o of s.net.players.values()) {
+      if (!o.pos) continue;
+      const q = proj([o.pos[0], o.pos[1] + 2.9, o.pos[2]]);
+      list.push({ key: 'p' + o.id, name: o.name, visible: !!q && q[2] < 90, x: q ? q[0] : 0, y: q ? q[1] : 0, bubble: o.bubble && o.bubble.until > now ? o.bubble.text : '' });
+    }
+    NB.HUD.placeTags(list);
+  }
+
+  function sendChat(text) {
+    const s = session; if (!s || s.dead) return;
+    const em = text.match(/^\/e(?:mote)?\s+(dance|wave|cheer|sit)\b/i);
+    if (em) { s.emote = em[1].toLowerCase(); return; }
+    if (s.net) s.net.chat(text);
+    else { NB.HUD.chatLine(s.player || 'Guest', text); s.bubble = { text, until: performance.now() + 7000 }; }
   }
 
   function drawFlag(r, p, reached) {
     const top = p.pos[1] + p.size[1] / 2, x = p.pos[0] + p.size[0] / 2 - 0.6, z = p.pos[2];
     r.box(M.chain(M.T(x, top + 2, z), M.S(0.2, 4, 0.2)), hex('#f2f3f3'), { studs: false });
-    r.box(M.chain(M.T(x - 0.8, top + 3.4, z), M.S(1.4, 1, 0.12)), hex(reached ? '#4b974b' : '#c4281c'), { glow: reached ? 0.4 : 0, studs: false });
+    r.box(M.chain(M.T(x - 0.8, top + 3.4, z), M.S(1.4, 1, 0.12)), hex(reached ? '#4b974b' : '#c4281c'), { glow: reached ? 0.4 : 0, material: reached ? 'neon' : 'plastic' });
   }
   function drawArch(r, p, t) {
     const top = p.pos[1] + p.size[1] / 2, hw = p.size[0] / 2 - 0.4, gold = hex('#f5cd30');
@@ -336,20 +399,21 @@
     $('#finish-dust').textContent = '...';
     $('#finish-note').textContent = '';
     $('#finish').hidden = false;
+    s.reported = s.start.reported;
     if (s.start.online) {
       try {
         const r = await source.report({ host: s.start.host, ticket: s.start.ticket, gameId: id, time, deaths: w.deaths, coins: w.coins });
         $('#finish-dust').textContent = '+' + r.earned;
         $('#finish-note').textContent = r.rank ? `Rank #${r.rank} on the leaderboard · ${r.balance} Stardust` : `${r.balance} Stardust`;
         store.set('stardust', r.balance);
-        s.start.online = false; // the ticket is spent; replays are offline until the next Play from the site
+        s.start.online = false; s.start.reported = true; // the ticket is spent; replays aren't saved
       } catch (e) {
         $('#finish-dust').textContent = '+0';
         $('#finish-note').textContent = 'Not saved: ' + String(e.message || e);
       }
     } else {
       $('#finish-dust').textContent = '+0';
-      $('#finish-note').textContent = 'Sign in on the website and press Play there to earn Stardust.';
+      $('#finish-note').textContent = s.reported ? 'Replays are not saved. Press Play on the website again to earn more.' : 'Not saved: not signed in.';
     }
   }
 
@@ -361,6 +425,9 @@
     startSession(session.start);
   }
 
+  // Leave Game closes the player, like the 2016 client (the dev browser goes back to the idle screen)
+  function leave() { stopSession(); source.quit(); }
+
   function paintSettings() {
     for (const el of document.querySelectorAll('[data-set=style]')) el.textContent = 'Graphics: ' + (settings.style === 'pixel' ? 'Pixel' : 'Classic');
     for (const el of document.querySelectorAll('[data-set=shadows]')) el.textContent = 'Shadows: ' + (settings.shadows ? 'On' : 'Off');
@@ -369,14 +436,16 @@
   addEventListener('keydown', e => {
     if (e.code === 'Escape' && session && session.game && !session.dead && $('#finish').hidden) pause(!session.paused);
     if (e.code === 'KeyM') NB.Audio.setMuted(!NB.Audio.isMuted());
+    if (e.key === '/' && session && !session.dead && !session.paused && NB.HUD.focusChat()) e.preventDefault();
   });
 
   function wire() {
     $('#btn-resume').onclick = () => pause(false);
     $('#btn-restart').onclick = restart;
-    $('#btn-quit').onclick = showLibrary;
+    $('#btn-quit').onclick = leave;
     $('#btn-again').onclick = restart;
-    $('#btn-library').onclick = showLibrary;
+    $('#btn-library').onclick = leave;
+    $('#btn-site').onclick = () => source.openSite();
     document.addEventListener('click', e => {
       const set = e.target.closest('[data-set]');
       if (set) { if (set.dataset.set === 'style') settings.style = settings.style === 'pixel' ? 'classic' : 'pixel'; else settings.shadows = !settings.shadows; saveSettings(); }
@@ -385,7 +454,10 @@
         if (act.dataset.act === 'menu') pause(true);
         if (act.dataset.act === 'reset') NB.Input.scripted.reset = true;
         if (act.dataset.act === 'help') NB.HUD.toggleHelp();
+        if (act.dataset.act === 'chat') NB.HUD.toggleChat();
       }
+      const emo = e.target.closest('[data-emote]');
+      if (emo && session && !session.dead) session.emote = emo.dataset.emote;
     });
     addEventListener('pointerdown', () => NB.Audio.unlock(), { once: true });
     source.onLaunch(req => launch(req));
@@ -394,6 +466,6 @@
 
   // ---------- boot ----------
   wire();
-  if (qs.get('play')) launch({ id: qs.get('play'), ticket: qs.get('t'), host: qs.get('h') }); else showLibrary();
-  if (qs.get('test')) root.NBTest = { get session() { return session; }, input: NB.Input.scripted, P, launch, settings };
+  if (qs.get('play')) launch({ id: qs.get('play'), ticket: qs.get('t'), host: qs.get('h') }); else idle();
+  if (qs.get('test')) root.NBTest = { get session() { return session; }, input: NB.Input.scripted, P, launch, settings, sendChat: t => sendChat(t) };
 })(window);

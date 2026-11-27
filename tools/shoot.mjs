@@ -15,9 +15,8 @@ page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.
 
 // library screen
 await page.goto(BASE + '?test=1');
-await page.waitForSelector('.card');
-await page.waitForTimeout(400);
-await page.screenshot({ path: `${OUT}/library.png` });
+await page.waitForSelector('#idle:not([hidden])');
+await page.screenshot({ path: `${OUT}/idle.png` });
 
 const games = JSON.parse(fs.readFileSync('/home/claude/nebula/engine/games/index.json', 'utf8'));
 const report = {};
@@ -40,6 +39,7 @@ for (const g of games) {
       'coin-canyon': { at: [-14, 6, -21], yaw: 2.4, pitch: 0.3 },
       'rising-lava': { at: [0, 4.5, 16.5], yaw: 0.2, pitch: 0.45, time: 9 },
       'switchworks': { at: [0, 0, -40], yaw: 0.5, pitch: 0.35 },
+      'plaza': { at: [6, 0.2, 14], yaw: 0.35, pitch: 0.32 },
     };
     const v = shots[s.game.id];
     w.player.freeze = 0; s.deathAt = null; s.debris = []; s.shield = 0; s.cam.dist = 14;

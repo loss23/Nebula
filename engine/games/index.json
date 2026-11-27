@@ -1,5 +1,31 @@
 [
  {
+  "id": "plaza",
+  "title": "Nebula Plaza",
+  "author": "Nebula Team",
+  "blurb": "Hang out with other players. Chat, dance on the light-up floor, bounce on trampolines, race the boost track and float down from the lookout tower.",
+  "genre": "Hangout",
+  "mode": "hangout",
+  "theme": {
+   "sky": "#2f7bd6",
+   "fog": "#cfe4f7",
+   "block": "#a3a2a5",
+   "accent": "#00a2ff",
+   "fogNear": 90,
+   "fogFar": 320,
+   "sun": [
+    0.45,
+    1,
+    0.35
+   ],
+   "clouds": true
+  },
+  "difficulty": 1,
+  "version": 1,
+  "maxPlayers": 16,
+  "hasThumb": true
+ },
+ {
   "id": "launchpad",
   "title": "Launchpad Obby",
   "author": "Nebula Team",

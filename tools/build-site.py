@@ -27,6 +27,15 @@ def data_img(path, size, quality=None):
     return 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
 
 
+def data_sq(path, n):
+    im = Image.open(path).convert('RGB')
+    w, h = im.size
+    im = im.crop(((w - h) // 2, 0, (w - h) // 2 + h, h)).resize((n, n), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, 'JPEG', quality=82, optimize=True)
+    return 'data:image/jpeg;base64,' + base64.b64encode(buf.getvalue()).decode()
+
+
 catalog = []
 for meta in json.load(open(os.path.join(games_dir, 'index.json'))):
     g = json.load(open(os.path.join(games_dir, meta['id'], 'game.json')))
@@ -35,9 +44,11 @@ for meta in json.load(open(os.path.join(games_dir, 'index.json'))):
     catalog.append({
         'id': g['id'], 'title': g['title'], 'author': g['author'], 'genre': g['genre'],
         'difficulty': g.get('difficulty', 1), 'blurb': g['blurb'], 'mode': g.get('mode', 'race'), 'goal': g.get('goal'),
-        'checkpoints': sum(1 for p in g['parts'] if p['type'] == 'checkpoint'),
+        'checkpoints': sum(1 for p in g['parts'] if p['type'] == 'checkpoint'), 'maxPlayers': g.get('maxPlayers', 1),
+        'accent': g.get('theme', {}).get('accent'), 'fog': g.get('theme', {}).get('fog'),
         'doubleJump': bool(phys.get('doubleJump')),
         'img': data_img(shot, (384, 216)),
+        'sq': data_sq(shot, 240),
         'hero': data_img(shot, (960, 540), 85),
     })
 

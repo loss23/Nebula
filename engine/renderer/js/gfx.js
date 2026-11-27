@@ -1,4 +1,4 @@
-// Nebula renderer (WebGL2) — classic brick look.
+// Nebula renderer (WebGL2) — smooth plastic with procedural materials (plastic, studs, neon, grass, wood, slate, sand).
 // Draws are queued during a frame, then rendered in passes:
 //   1. sun shadow map (depth only)   2. sky dome (gradient, sun, stars)
 //   3. opaque bricks: hemisphere light + sun + shadows + plastic specular,
@@ -26,7 +26,7 @@
   uniform vec3 uColor; uniform vec3 uSize; uniform vec3 uSun; uniform vec3 uSunCol;
   uniform vec3 uSkyAmb; uniform vec3 uGroundAmb; uniform vec3 uFog; uniform vec3 uCam;
   uniform float uFogNear; uniform float uFogFar; uniform float uAlpha; uniform float uGlow;
-  uniform float uStuds; uniform float uPixel; uniform float uShadows;
+  uniform float uMat; uniform float uPixel; uniform float uShadows;
   uniform sampler2DShadow uShadowMap; uniform float uShadowTexel;
   out vec4 o;
 
@@ -34,6 +34,11 @@
     int x = int(mod(p.x, 4.0)); int y = int(mod(p.y, 4.0));
     int m[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
     return float(m[x + y * 4]) / 16.0 - 0.5;
+  }
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
   }
   float shadow(vec3 n) {
     if (uShadows < 0.5) return 1.0;
@@ -55,27 +60,45 @@
     else if (a.x >= a.z) { uv = vL.zy; sz = uSize.zy; }
     else { uv = vL.xy; sz = uSize.xy; }
     float shade = 1.0;
-    if (uStuds > 0.5) {
-      vec2 st = (uv + 0.5) * sz;               // position on the face, in studs
+    vec2 e = (0.5 - abs(uv)) * sz;
+    float edge = min(e.x, e.y);
+    int mat = int(uMat + 0.5);
+    if (mat == 1) {                                          // legacy studs
+      vec2 st = (uv + 0.5) * sz;
       vec2 cell = fract(st) - 0.5;
       float r = length(cell);
-      if (n.y > 0.5 && sz.x >= 0.99 && sz.y >= 0.99) {        // studs on top
+      if (n.y > 0.5 && sz.x >= 0.99 && sz.y >= 0.99) {
         float lit = dot(normalize(cell + 1e-4), normalize(uSun.xz + 1e-4));
         float rim = smoothstep(0.26, 0.30, r) * (1.0 - smoothstep(0.34, 0.38, r));
         shade *= 1.0 + 0.07 * (1.0 - smoothstep(0.26, 0.30, r)) + rim * 0.22 * lit;
-      } else if (n.y < -0.5 && sz.x >= 0.99 && sz.y >= 0.99) { // inlets underneath
+      } else if (n.y < -0.5 && sz.x >= 0.99 && sz.y >= 0.99) {
         shade *= 1.0 - 0.25 * (1.0 - smoothstep(0.24, 0.3, r));
       }
-      // dark outline along every brick edge
-      vec2 e = (0.5 - abs(uv)) * sz;
-      float edge = min(e.x, e.y);
       shade *= mix(0.62, 1.0, smoothstep(0.03, 0.09, edge));
+    } else if (mat == 3) {                                   // grass: two scales of patchy colour + speckle
+      float nz = noise(vW.xz * 0.35) * 0.6 + noise(vW.xz * 2.2) * 0.3 + hash(floor(vW.xz * 9.0)) * 0.1;
+      base *= mix(0.78, 1.14, nz);
+      if (n.y < 0.5) base = mix(base, vec3(0.45, 0.33, 0.22), 0.55);   // dirt on the sides
+    } else if (mat == 4) {                                   // wood: grain along the longest side
+      float along = sz.x >= sz.y ? uv.y * sz.y : uv.x * sz.x;
+      float g = sin(along * 9.0 + noise(vW.xz * 1.5 + vW.y) * 5.0);
+      base *= 0.9 + 0.12 * g;
+      shade *= mix(0.8, 1.0, smoothstep(0.0, 0.06, edge));
+    } else if (mat == 5) {                                   // slate / concrete: mottled
+      base *= mix(0.82, 1.08, noise(vW.xz * 0.8 + vW.y * 0.5) * 0.7 + hash(floor(vW.xz * 6.0 + vW.y * 6.0)) * 0.3);
+      shade *= mix(0.86, 1.0, smoothstep(0.0, 0.08, edge));
+    } else if (mat == 6) {                                   // sand: fine grain
+      base *= 0.94 + 0.1 * hash(floor(vW.xz * 14.0 + vW.y * 14.0)) + 0.06 * noise(vW.xz * 0.5);
+    } else if (mat != 2) {                                   // smooth plastic: soft bevel on edges
+      shade *= mix(0.84, 1.0, smoothstep(0.0, 0.07, edge));
+      shade *= 1.0 + 0.05 * (1.0 - smoothstep(0.0, 0.035, edge)) * max(n.y, 0.0);
     }
     float sh = shadow(n);
     float d = max(dot(n, uSun), 0.0) * sh;
     vec3 amb = mix(uGroundAmb, uSkyAmb, n.y * 0.5 + 0.5);
     vec3 v = normalize(uCam - vW);
-    float spec = pow(max(dot(n, normalize(uSun + v)), 0.0), 40.0) * 0.28 * sh;
+    float spec = pow(max(dot(n, normalize(uSun + v)), 0.0), 40.0) * (mat == 0 || mat == 1 ? 0.28 : 0.06) * sh;
+    if (mat == 2) { o = vec4(mix(base * 1.2 + 0.15, uFog, smoothstep(uFogNear, uFogFar, length(vW - uCam)) * 0.35), uAlpha); return; }
     vec3 c = base * shade * (amb + uSunCol * d) + uSunCol * spec;
     c = mix(c, base * 1.25 + 0.08, uGlow);
     float f = smoothstep(uFogNear, uFogFar, length(vW - uCam));
@@ -151,6 +174,7 @@
   }
 
   const SHADOW_SIZE = 2048, SHADOW_SPAN = 46;
+  const MATERIALS = { plastic: 0, studs: 1, neon: 2, grass: 3, wood: 4, slate: 5, sand: 6 };
 
   function Renderer(canvas) {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, preserveDrawingBuffer: true });
@@ -230,12 +254,13 @@
     this.queue.length = 0;
   };
 
-  // model: Float32Array(16); rgb: [r,g,b]; opts: { glow, alpha, studs, shadow }
+  // model: Float32Array(16); rgb: [r,g,b]; opts: { glow, alpha, material, shadow }
   Renderer.prototype.box = function (model, rgb, opts) {
     const m = model;
     const size = [Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10])];
-    this.queue.push({ m, rgb, size, glow: (opts && opts.glow) || 0, alpha: opts && opts.alpha != null ? opts.alpha : 1,
-      studs: !(opts && opts.studs === false), cast: !(opts && opts.shadow === false) && !(opts && opts.alpha < 1) });
+    const mat = MATERIALS[(opts && opts.material) || 'plastic'] || 0;
+    this.queue.push({ m, rgb, size, mat, glow: (opts && opts.glow) || 0, alpha: opts && opts.alpha != null ? opts.alpha : 1,
+      cast: !(opts && opts.shadow === false) && !(opts && opts.alpha < 1) });
   };
 
   Renderer.prototype.end = function () {
@@ -243,6 +268,7 @@
     const w = this.canvas.width, h = this.canvas.height;
     const proj = M.perspective(1.05, w / h, 0.1, 600);
     const vp = M.mul(proj, M.lookAt(cam.eye, cam.target, [0, 1, 0]));
+    this.lastVP = vp;
     const sun = th.sun;
     const sl = Math.hypot(sun[0], sun[1], sun[2]), sd = [sun[0] / sl, sun[1] / sl, sun[2] / sl];
 
@@ -313,7 +339,7 @@
     const draw = d => {
       gl.uniformMatrix4fv(u.uM, false, d.m);
       gl.uniform3fv(u.uColor, d.rgb); gl.uniform3fv(u.uSize, d.size);
-      gl.uniform1f(u.uGlow, d.glow); gl.uniform1f(u.uStuds, d.studs ? 1 : 0); gl.uniform1f(u.uAlpha, d.alpha);
+      gl.uniform1f(u.uGlow, d.glow); gl.uniform1f(u.uMat, d.mat); gl.uniform1f(u.uAlpha, d.alpha);
       gl.drawElements(gl.TRIANGLES, 36, gl.UNSIGNED_SHORT, 0);
     };
     const later = [];
@@ -329,5 +355,6 @@
     this.queue.length = 0;
   };
 
+  Renderer.MATERIALS = Object.keys(MATERIALS);
   root.NB.Renderer = Renderer;
 })(window);

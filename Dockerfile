@@ -8,7 +8,7 @@ ENV NODE_ENV=production \
     DATA_DIR=/var/data
 
 # server + the shared engine modules it validates games with
-COPY server/server.js server/server.js
+COPY server/server.js server/realtime.js server/
 COPY engine/renderer/js/physics.js engine/renderer/js/items.js engine/renderer/js/
 COPY engine/games/ engine/games/
 COPY website/index.html website/index.html

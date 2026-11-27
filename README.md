@@ -1,15 +1,25 @@
 # Nebula
 
-A Roblox-style platform for blocky platformer games, with a retro look.
+A 2016-style platform for blocky games: a website to find games, log in, shop and dress your avatar, and Nebula Player to play them, alone or online in Nebula Plaza.
 
-- **engine/**: Nebula Player, the desktop app that runs games (Electron with a custom WebGL2 renderer).
+- **engine/**: Nebula Player, the desktop app that runs games (Electron with a custom WebGL2 renderer). It only plays games: it has no library or login screen of its own.
+- **engine/games/**: the game packages. The server publishes them, and the player downloads them when someone presses Play.
 - **website/**: the platform site (Games, Catalog, Character, Create, Download, login). It's one self-contained `index.html`, built from `website/src/template.html`.
 - **server/**: the platform server: accounts, Stardust, the shop, avatars, play tickets, rewards and leaderboards (Node 22, no dependencies, SQLite).
 - **tools/**: generators and tests.
 
 ## Run Nebula Player
 
-Needs Node.js 20 or newer.
+Needs Node.js 20 or newer. Run these from the project's top folder (the one with `engine`, `server` and `website` in it), or from `engine` itself.
+
+```
+npm install          # installs the app's packages into engine/
+npm start            # opens Nebula Player
+npm run dist:win     # builds the Windows installer into engine/dist/
+npm run server       # runs the platform server on http://localhost:8080
+```
+
+The same commands, run from inside `engine`:
 
 ```
 cd engine
@@ -57,42 +67,49 @@ It serves the website, the game packages at `/games/<id>/`, and the API. Account
 2. Nebula Player checks that the host is trusted and exchanges the ticket for the player's name and avatar. If the game is missing or outdated, it downloads and validates the package.
 3. At the finish, the app reports the time, wipeouts and coins with the same ticket. The server rejects impossible results: faster than the course allows, longer than the session, wrong coin counts, or a reused ticket. It also caps paid clears per game per day.
 
-## How Play on the website reaches the app
+## How the pieces fit (like the 2016 client)
 
-The site's Play button is a link of the form `nebula://play/<game-id>`. The installed app registers itself for the `nebula://` scheme (see `build.protocols` in `engine/package.json` and `setAsDefaultProtocolClient` in `main.js`). The link launches the app, or focuses it if it's already open, and the game starts. In dev (`npm start`) the link is registered for the dev build too.
+- **Website:** find games, sign up or log in, buy items in the Catalog, edit your avatar, download the player.
+- **Play:** the website makes a one-time ticket and opens `nebula://play/<game>?t=<ticket>&h=<site>`.
+- **Nebula Player:** signs in with the ticket, gets your avatar, downloads or updates the game, shows the loading screen and runs it. **Leave Game** closes the app. Opened on its own, it only shows a "go to the website" screen.
+- **Hangout games** (Nebula Plaza): after signing in, the player joins a live server over a WebSocket (`/ws`). It sends its position about 12 times a second and draws everyone else smoothly. Chat goes through the server's filter, which masks swearing, links, emails and phone numbers, and is rate limited. Emotes are `/e dance`, `/e wave`, `/e cheer` and `/e sit`, or the buttons. Servers hold 16 players each, and the website's **Servers** tab and player counts are live.
+
+Set `site` and `hosts` in `engine/platform.json` to your deployed website before building the player.
 
 ## Engine layout (engine/renderer/js)
 
 | File | What it does |
 | --- | --- |
 | `physics.js` | Deterministic box-world physics. Pure logic, so it also runs in Node. Handles coyote time, jump buffering, variable jump height, double jump, moving platforms, conveyors, bounce pads, vanishing tiles, spinners, checkpoints and finish. Steps at a fixed 120 Hz. |
-| `gfx.js` | WebGL2 renderer: one cube mesh, flat shading, stud grid, fog and a starfield. The retro pass (colour posterize plus 4x4 Bayer dither) runs in the shader. Renders at 240 lines and upscales with nearest-neighbour. |
-| `app.js` | Library, sessions, camera, avatar, menus, saves (best times and Stardust in localStorage). |
-| `hud.js`, `fontdata.js` | HUD drawn with the 5x7 bitmap font. |
+| `gfx.js` | WebGL2 renderer: sun shadow maps, sky with sun, clouds and stars, smooth plastic with procedural materials (studs, neon, grass, wood, slate, sand). There's an optional pixel style. |
+| `app.js` | Launch flow, loading screen, sessions, camera, effects, menus, chat commands, name tags. |
+| `net.js` | Realtime client for hangouts: interpolated remote players, chat, emotes. |
+| `avatar.js`, `items.js` | The avatar model, animation and emotes, and the shop catalog (shared with the website and server). |
+| `hud.js` | 2016-style HUD: menu, chat window, player list, bubbles, emote bar. |
 | `audio.js` | Chiptune sound effects and a small looping tune for each game (WebAudio). |
 | `input.js` | Keyboard, mouse-look and gamepad. |
 
 ## Games
 
-Each game is a folder `engine/games/<id>/` holding `game.json` (plus an optional `thumb.png`). The four starter games are generated by `tools/build.js`, which is the easiest place to author new courses. The part types and format are documented on the website's Create page.
-
-The app also loads games from `<userData>/games/`, where platform downloads will go.
+Each game is a folder `engine/games/<id>/` holding `game.json` and `thumb.png`. The eight starter games are generated by `tools/build.js`, which is the easiest place to author new ones. The modes are race, collect, survive and hangout. The website's Create page lists the part types. The server validates every package at startup. Nebula Player downloads each game to `<userData>/games/` the first time it's played, and again when its `version` goes up.
 
 ## Tools
 
 ```
-node tools/build.js          # font data, game packages, quick reachability check
-node tools/bot-test.js       # runs the real physics: a bot attempts every jump in every course
-python3 tools/build_font.py tools/font5x7.json engine/renderer/fonts/NebulaPixel.ttf
-# screenshots + website (needs Playwright and a static server on engine/):
-#   (cd engine && python3 -m http.server 8765) &
-node tools/shoot.mjs         # headless playtest + screenshots in shots/
-python3 tools/build-site.py  # rebuilds website/index.html with screenshots and font inlined
+node tools/build.js            # game packages + quick reachability check
+node tools/bot-test.js         # a bot attempts every jump in the linear courses with the real physics
+node tools/feature-test.js     # buttons, doors, teleporters, boosts, updrafts, coins, collect/survive modes
+python3 tools/build-site.py    # rebuilds website/index.html (screenshots + engine code inlined)
+# with the server running (npm run server) and the renderer served on :8765 (cd engine && python3 -m http.server 8765):
+node tools/api-test.mjs        # accounts, shop, avatar, tickets, anti-cheat, CSRF, rate limits
+node tools/site-test.mjs       # two players sign up, meet in Nebula Plaza, chat, emote; a race clear pays out
+node tools/shoot.mjs           # headless playtest + screenshots in shots/
 ```
 
 ## Not built yet
 
-- Multiplayer (Colyseus rooms), accounts and server-checked leaderboards
-- Publishing and downloading games through the website
-- Installers: `npm run dist` builds them locally, but there are no signed release builds
-- A visual level editor (Nebula Studio)
+- Friends, private messages and parties
+- A real chat-moderation service, plus reporting and muting (the built-in filter is only a starting point)
+- Server-side movement checks for hangouts, and replay verification for leaderboard runs
+- Signed installers and auto-update for Nebula Player
+- A visual level editor (Nebula Studio), and publishing games from the website

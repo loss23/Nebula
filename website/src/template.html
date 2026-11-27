@@ -3,157 +3,228 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nebula - Play Games</title>
+<title>Nebula</title>
 <style>
-/* VOICE: a 2008 game portal — friendly, busy, glossy; a kid's first account page.
-   IDEA: the site behaves like a late-2000s web 2.0 community site: tabbed nav, white boxes, gradient buttons.
-   PICTURE: real in-engine screenshots, and a live 3D character rendered by the Nebula engine itself.
-   COLOUR and TYPE: glossy blue header, pale blue page, white boxes, green Play, gold Stardust; Verdana / Trebuchet.
-   LAYOUT: 970px-ish centred page, header + tab nav, two-column pages; hash routes for each page. */
-:root{color-scheme:light;--blue:#0b5fb8;--blue2:#3f8fe0;--line:#b9c9db;--pale:#e9eef4;--ink:#222;--muted:#5a6878;--gold:#b07a00}
-:root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
+/* VOICE: a 2016 game platform drifting through deep space — playful, glowing, a little cinematic.
+   IDEA: the site behaves like a star-chart console: games are planets, your avatar floats on an asteroid, Play warps you there.
+   PICTURE: a live starfield behind everything, a 3D avatar rendered by the Nebula engine, an orbiting galaxy map of games.
+   COLOUR and TYPE: void navy #070a1f, nebula violet #7c5cff, signal cyan #4fd1ff, launch green #19d27a; Segoe UI / Source Sans.
+   LAYOUT: fixed glass top bar, glass sidebar, cards on the starfield; hash routes; sidebar folds away under 900px. */
+:root{color-scheme:dark;--void:#070a1f;--ink:#eef1ff;--muted:#9aa3c7;--cyan:#4fd1ff;--violet:#7c5cff;--green:#19d27a;--glass:rgba(18,24,58,.72);--glass2:rgba(28,36,82,.85);--edge:rgba(130,150,255,.2);--shadow:0 8px 30px rgba(0,0,0,.45)}
+:root[data-theme=dark],:root[data-theme=light]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:20px}
-body{margin:0;background:var(--pale) linear-gradient(#cfe0f3,var(--pale) 260px) no-repeat;color:var(--ink);font:13px/1.5 Verdana,Tahoma,Arial,sans-serif;overflow-x:clip}
-a{color:var(--blue)}
+[hidden]{display:none!important}
+html{scroll-padding-top:60px;background:var(--void)}
+body{margin:0;color:var(--ink);font:15px/1.5 'Source Sans Pro','Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif;overflow-x:clip;background:
+  radial-gradient(900px 600px at 85% -10%,rgba(124,92,255,.35),transparent 60%),
+  radial-gradient(700px 500px at -10% 30%,rgba(79,209,255,.16),transparent 60%),
+  radial-gradient(800px 700px at 60% 120%,rgba(255,80,180,.14),transparent 60%),var(--void)}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
 img{display:block;max-width:100%}
-h1,h2,h3{font-family:'Trebuchet MS',Verdana,sans-serif;margin:0;line-height:1.2}
-h1{font-size:26px}h2{font-size:18px}h3{font-size:14px}
+h1,h2,h3{margin:0;font-weight:700;line-height:1.15}
+h1{font-size:34px}h2{font-size:21px}h3{font-size:17px}
 p{margin:0 0 10px}
-.page{max-width:1000px;margin:0 auto;padding:0 12px 30px}
-/* header */
-.masthead{background:linear-gradient(#4b9ae6,#0b5fb8 55%,#0a54a3);border-bottom:1px solid #06407c;color:#fff}
-.masthead .in{max-width:1000px;margin:0 auto;padding:10px 12px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:bold 30px/1 'Trebuchet MS',Verdana,sans-serif;text-shadow:0 2px 0 #06407c}
-.logo i{width:30px;height:30px;border-radius:6px;background:linear-gradient(#ffe066,#f5b800);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
-.acct{margin-left:auto;font-size:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.acct a{color:#fff}
-.acct .dust{color:#ffe066;font-weight:bold}
-.nav{background:#d5e3f3;border-bottom:1px solid #9db6d3}
-.nav .in{max-width:1000px;margin:0 auto;padding:6px 12px 0;display:flex;gap:4px;flex-wrap:wrap;align-items:flex-end}
-.nav a{padding:7px 14px;color:var(--blue);font-weight:bold;text-decoration:none;border:1px solid transparent;border-bottom:0;border-radius:6px 6px 0 0}
-.nav a:hover{background:#e8f0fa}
-.nav a.on{background:#fff;border-color:#9db6d3;margin-bottom:-1px;padding-bottom:8px;color:#222}
-.search{margin-left:auto;display:flex;gap:4px;padding-bottom:5px}
-.search input{font:13px Verdana,Tahoma,Arial,sans-serif;padding:4px 6px;border:1px solid #8ea6c2;border-radius:3px;width:180px}
-.notice{background:#fff8d6;border:1px solid #e3cf7a;color:#5e4b00;padding:7px 10px;margin:12px 0 0;border-radius:4px;font-size:12px}
-/* boxes */
-.box{background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:14px}
-.box-h{background:linear-gradient(#fafcff,#e3ecf6);border-bottom:1px solid var(--line);padding:7px 12px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.box-h a,.box-h span{font-weight:normal;font-size:12px}
-.box-b{padding:12px}
-.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
-.cols>div>.box:first-child{margin-top:14px}
-/* buttons + forms */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:6px 14px;font:bold 13px Verdana,sans-serif;color:#222;text-decoration:none;cursor:pointer;
-  background:linear-gradient(#fff,#dcdcdc);border:1px solid #8a8a8a;border-radius:4px;box-shadow:inset 0 1px 0 #fff}
-.btn:hover{background:linear-gradient(#fff,#cfe3f8);border-color:#5b8fc7}
-.btn.green{color:#fff;background:linear-gradient(#7ad35a,#3c9b22);border-color:#2c7a17;text-shadow:0 1px 0 #2a6d12}
-.btn.green:hover{background:linear-gradient(#8de56b,#46ad2a)}
-.btn.blue{color:#fff;background:linear-gradient(#4b9ae6,#0b5fb8);border-color:#084a90;text-shadow:0 1px 0 #06407c}
-.btn.big{font-size:20px;min-height:52px;padding:8px 30px;border-radius:6px}
-.btn[disabled]{opacity:.55;cursor:default}
-.btn:focus-visible,input:focus-visible,select:focus-visible,.swatch:focus-visible,.limb:focus-visible{outline:2px solid #f5b800;outline-offset:2px}
-label.f{display:block;font-weight:bold;margin:8px 0 3px}
-input.t,select{font:14px Verdana,Tahoma,Arial,sans-serif;padding:7px 8px;border:1px solid #8ea6c2;border-radius:3px;width:100%;background:#fff}
-.err{color:#b3261e;font-weight:bold;min-height:18px;margin:6px 0}
-.okmsg{color:#2b8a2b;font-weight:bold}
+button{font:inherit;color:inherit}
+/* top bar */
+.bar{position:sticky;top:0;z-index:30;height:54px;background:rgba(7,10,31,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--edge);display:flex;align-items:center;gap:6px;padding:0 14px}
+.bar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--violet),transparent);opacity:.7}
+.menu{display:none;background:none;border:0;width:40px;height:40px;cursor:pointer;border-radius:8px}
+.menu i{display:block;width:20px;height:2px;background:var(--ink);margin:4px auto;border-radius:1px}
+.logo{display:flex;align-items:center;gap:9px;color:#fff;font:800 22px/1 'Segoe UI','Source Sans Pro',Arial,sans-serif;letter-spacing:1px;margin-right:12px}
+.logo:hover{text-decoration:none}
+.orb{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9be7ff 25%,var(--violet) 70%,#2a1a6e);box-shadow:0 0 14px rgba(124,92,255,.9);position:relative;flex:none}
+.orb::after{content:"";position:absolute;left:-6px;right:-6px;top:10px;height:6px;border-radius:50%;border:2px solid rgba(79,209,255,.85);transform:rotate(-18deg)}
+.bar .nl{color:var(--ink);font-weight:600;padding:9px 12px;border-radius:8px;opacity:.85}
+.bar .nl:hover,.bar .nl.on{background:rgba(124,92,255,.22);text-decoration:none;opacity:1}
+.search{flex:1;max-width:420px;margin:0 8px;display:flex;position:relative}
+.search input{flex:1;height:36px;border:1px solid var(--edge);border-radius:18px;padding:0 14px 0 36px;font:15px 'Source Sans Pro','Segoe UI',Arial,sans-serif;color:var(--ink);background:rgba(255,255,255,.06)}
+.search input::placeholder{color:var(--muted)}
+.search::before{content:"";position:absolute;left:13px;top:11px;width:10px;height:10px;border:2px solid var(--muted);border-radius:50%}
+.right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.dust{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:#ffd86b}
+.dust::before{content:"";width:13px;height:13px;background:radial-gradient(circle,#fff6c9,#ffc53d 60%,#ff9d00);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);filter:drop-shadow(0 0 4px #ffc53d)}
+.bar .dust{padding:6px 12px;border-radius:16px;background:rgba(255,197,61,.1);border:1px solid rgba(255,197,61,.3)}
+.bar .who{color:var(--ink);font-weight:600;padding:6px 6px}
+.bar .btn-s{white-space:nowrap;color:#fff;border:1px solid var(--edge);border-radius:18px;padding:6px 14px;font-weight:600;background:rgba(255,255,255,.05)}
+.bar .btn-s:hover{border-color:var(--cyan);text-decoration:none;box-shadow:0 0 12px rgba(79,209,255,.4)}
+.bar .btn-s.hot{background:linear-gradient(135deg,var(--violet),#4a7dff);border-color:transparent}
+/* layout */
+.wrap{display:flex;align-items:flex-start}
+.side{position:sticky;top:54px;width:184px;flex:none;height:calc(100vh - 54px);background:rgba(10,14,40,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-right:1px solid var(--edge);padding:12px 0;overflow-y:auto}
+.side .me{display:flex;align-items:center;gap:9px;padding:6px 14px 12px;border-bottom:1px solid var(--edge);margin-bottom:8px;color:var(--ink);font-weight:700}
+.head{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#2b3a8f,#0b1030);flex:none;overflow:hidden;box-shadow:0 0 0 2px rgba(79,209,255,.5)}
+.head img{width:100%;height:100%;object-fit:cover}
+.side a.sl{display:flex;align-items:center;gap:11px;padding:9px 16px;color:var(--ink);font-weight:600;opacity:.82;margin:1px 8px;border-radius:8px}
+.side a.sl:hover{background:rgba(124,92,255,.16);text-decoration:none;opacity:1}
+.side a.sl.on{opacity:1;background:linear-gradient(90deg,rgba(124,92,255,.35),rgba(79,209,255,.08))}
+.side .ico{width:16px;height:16px;border-radius:50%;border:2px solid var(--muted);position:relative}
+.side a.sl.on .ico{border-color:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.side .ico::after{content:"";position:absolute;inset:3px;border-radius:50%;background:currentColor;opacity:.6}
+.side .dl{margin:16px 14px 0;display:flex}
+main{flex:1;padding:22px max(20px,3vw) 48px;max-width:1120px}
+.notice{background:rgba(255,197,61,.1);border:1px solid rgba(255,197,61,.35);color:#ffe6a3;padding:8px 12px;border-radius:10px;font-size:14px;margin-bottom:14px}
+.card{background:var(--glass);border:1px solid var(--edge);border-radius:14px;box-shadow:var(--shadow);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.sec{margin-top:28px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.sec-h a{font-weight:600;font-size:14px}
 .muted{color:var(--muted)}
-.small{font-size:11px}
-/* home */
-.hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-top:14px}
-.hero .shot{position:relative;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#000}
-.hero .shot img{width:100%;aspect-ratio:16/9;object-fit:cover}
-.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff}
-.hero .cap h1{font-size:28px;text-shadow:0 2px 0 #000}
-.hero .cap p{margin:4px 0 0;max-width:46ch}
-.welcome{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center}
-.portrait{background:linear-gradient(#cfe4f7,#fff);border:1px solid var(--line);border-radius:4px;aspect-ratio:1}
-.portrait img{width:100%;height:100%;object-fit:cover}
-/* games */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
-.gcard{display:block;text-decoration:none;color:inherit;padding:5px;border:1px solid transparent;border-radius:4px}
-.gcard:hover{border-color:#9db6d3;background:#f2f7fd}
-.gcard img{width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid #8ea6c2}
-.gcard b{display:block;color:var(--blue);text-decoration:underline;margin-top:4px}
-.stars{color:#e0a800;letter-spacing:1px}
-.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.chip{font:12px Verdana,Tahoma,Arial,sans-serif;padding:4px 10px;border:1px solid #9db6d3;border-radius:12px;background:#fff;color:var(--blue);cursor:pointer}
-.chip[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
-.gp{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
-.gp .shot img{width:100%;aspect-ratio:16/9;object-fit:cover;border:1px solid #8ea6c2}
-table.kv{width:100%;border-collapse:collapse}
-table.kv th{text-align:left;color:var(--muted);font-weight:normal;padding:4px 0;width:45%}
-table.kv td{text-align:right;font-weight:bold}
-table.lb{width:100%;border-collapse:collapse}
-table.lb th{text-align:left;background:#eef3f9;padding:5px 8px;font-size:12px}
-table.lb td{padding:5px 8px;border-top:1px solid #e3ecf6}
+.small{font-size:13px}
+/* buttons + forms */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:7px 18px;border-radius:10px;border:1px solid var(--edge);background:rgba(255,255,255,.06);color:var(--ink);font-weight:700;cursor:pointer;transition:transform .12s,box-shadow .2s}
+.btn:hover{border-color:var(--cyan);text-decoration:none;box-shadow:0 0 14px rgba(79,209,255,.35)}
+.btn:active{transform:scale(.97)}
+.btn.blue{background:linear-gradient(135deg,var(--violet),#4a7dff);border-color:transparent;color:#fff}
+.btn.green{background:linear-gradient(135deg,#19d27a,#0fae9b);border-color:transparent;color:#fff;box-shadow:0 0 18px rgba(25,210,122,.35)}
+.btn.green:hover{box-shadow:0 0 26px rgba(25,210,122,.6)}
+.btn[disabled]{opacity:.45;cursor:default;box-shadow:none}
+.btn.play{width:100%;min-height:60px;font-size:22px;letter-spacing:.5px;position:relative;overflow:hidden}
+.btn.play::before{content:"";border:9px solid transparent;border-left:14px solid #fff;border-right:0}
+.btn.play::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:sheen 3s ease-in-out infinite}
+@keyframes sheen{60%,100%{transform:translateX(100%)}}
+.btn:focus-visible,input:focus-visible,.chip:focus-visible,.swatch:focus-visible,.limb:focus-visible,.tab:focus-visible,.planet:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+label.f{display:block;font-weight:600;margin:12px 0 5px;color:#cfd6ff}
+input.t{width:100%;height:42px;padding:0 12px;font:16px 'Source Sans Pro','Segoe UI',Arial,sans-serif;border:1px solid var(--edge);border-radius:10px;background:rgba(0,0,0,.25);color:var(--ink)}
+input.t:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(79,209,255,.15)}
+.err{color:#ff8a9a;font-weight:600;min-height:20px;margin:8px 0}
+.ok{color:var(--green);font-weight:600}
+/* tilt cards */
+.tilt{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(0);transition:transform .18s ease-out,box-shadow .2s,border-color .2s;will-change:transform}
+.tilt:hover{box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 22px rgba(124,92,255,.35);border-color:rgba(79,209,255,.45)}
+.tilt .glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.18),transparent 55%);opacity:0;transition:opacity .2s}
+.tilt:hover .glare{opacity:1}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.gc{position:relative;display:block;color:var(--ink);background:var(--glass);border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+.gc:hover{text-decoration:none}
+.gc img{width:100%;aspect-ratio:1;object-fit:cover;background:#0b1030}
+.gc .t{font-weight:700;padding:8px 10px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc .m{color:var(--muted);font-size:13px;padding:2px 10px 10px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.live{color:var(--green);font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.35}}
+/* landing + home hero */
+.land{position:relative;border-radius:18px;overflow:hidden;min-height:460px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(0,.95fr);align-items:center;gap:18px;padding:28px;background:linear-gradient(135deg,rgba(124,92,255,.25),rgba(7,10,31,.4) 55%,rgba(79,209,255,.12));border:1px solid var(--edge)}
+.land h1{font-size:46px;background:linear-gradient(90deg,#fff,#b9c6ff 60%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.land p{font-size:19px;max-width:30ch;margin-top:12px;color:#cfd6ff}
+.land .card{padding:20px}
+.hero-stage{position:relative;height:100%;min-height:340px}
+.hero-stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.hero-stage .hint{position:absolute;left:0;right:0;bottom:4px;text-align:center;color:var(--muted);font-size:12px;pointer-events:none}
+.welcome{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:center;padding:22px;border-radius:18px;background:linear-gradient(135deg,rgba(124,92,255,.28),rgba(7,10,31,.35));border:1px solid var(--edge)}
+.welcome .hero-stage{min-height:280px}
+.stat3{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.stat3 div{padding:10px 14px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--edge)}
+.stat3 b{display:block;font-size:22px}
+/* galaxy map */
+.viewtoggle{display:inline-flex;border:1px solid var(--edge);border-radius:20px;padding:3px;background:rgba(0,0,0,.25)}
+.viewtoggle button{border:0;background:none;padding:6px 16px;border-radius:16px;font-weight:700;cursor:pointer;color:var(--muted)}
+.viewtoggle button[aria-pressed=true]{background:linear-gradient(135deg,var(--violet),#4a7dff);color:#fff}
+.galaxy{position:relative;height:min(640px,72vw);min-height:420px;border-radius:18px;border:1px solid var(--edge);overflow:hidden;background:radial-gradient(circle at 50% 50%,rgba(124,92,255,.25),transparent 55%),rgba(5,8,26,.6)}
+.galaxy svg{position:absolute;inset:0;width:100%;height:100%}
+.planet{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;border-radius:50%;cursor:pointer;background:none}
+.planet .ball{display:block;border-radius:50%;box-shadow:inset -8px -10px 18px rgba(0,0,0,.55),0 0 22px var(--glow);transition:transform .2s}
+.planet:hover .ball,.planet:focus-visible .ball{transform:scale(1.18)}
+.planet .lbl{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;white-space:nowrap;font-weight:700;font-size:13px;text-shadow:0 1px 4px #000}
+.tip{position:absolute;z-index:5;width:220px;pointer-events:none;padding:8px;border-radius:12px;background:var(--glass2);border:1px solid var(--edge);box-shadow:var(--shadow);opacity:0;transition:opacity .15s}
+.tip.on{opacity:1}
+.tip img{border-radius:8px;width:100%;aspect-ratio:16/9;object-fit:cover}
+/* game page */
+.gp{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+.gp .shot{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;border:1px solid var(--edge);box-shadow:var(--shadow)}
+.gp .info{padding:20px;display:flex;flex-direction:column;gap:14px}
+.statrow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;border-top:1px solid var(--edge);padding-top:14px}
+.statrow b{display:block;font-size:19px}
+.statrow span{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--edge);margin-top:24px}
+.tab{background:none;border:0;padding:10px 18px;font-weight:700;font-size:16px;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-selected=true]{color:#fff;border-bottom-color:var(--cyan);text-shadow:0 0 10px rgba(79,209,255,.6)}
+.panel{padding:16px 0}
+table.lb{width:100%;border-collapse:collapse;background:var(--glass);border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+table.lb th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:9px 12px;border-bottom:1px solid var(--edge)}
+table.lb td{padding:9px 12px;border-bottom:1px solid rgba(130,150,255,.08)}
 table.lb td.num{text-align:right;white-space:nowrap}
-.mode{display:inline-block;font-size:11px;font-weight:bold;color:#fff;background:#5b8fc7;border-radius:3px;padding:1px 6px}
-.mode.collect{background:#d39b00}.mode.survive{background:#c4281c}
-/* catalog + character */
-.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
-.item{border:1px solid #d5e0ec;border-radius:4px;padding:6px;text-align:center;background:#fff;display:flex;flex-direction:column;gap:4px}
-.item .pic{aspect-ratio:1;background:linear-gradient(#e6f1fc,#fff);border:1px solid #d5e0ec;border-radius:3px;display:grid;place-items:center;color:#9db6d3;font-size:11px}
-.item .pic img{width:100%;height:100%;object-fit:contain}
-.item b{color:var(--blue)}
-.price{color:var(--gold);font-weight:bold}
-.owned{color:#2b8a2b;font-weight:bold}
-.item.on{border-color:#3c9b22;box-shadow:0 0 0 2px #7ad35a inset}
-.stage{position:relative;aspect-ratio:1;max-width:360px;margin:0 auto;border:1px solid var(--line);border-radius:4px;background:linear-gradient(#bcd8f5,#eef6ff);overflow:hidden}
-.stage canvas{width:100%;height:100%;display:block}
-.stage .nogl{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);text-align:center;padding:20px}
-.figure{display:grid;grid-template-columns:repeat(4,28px);grid-template-rows:38px 56px 52px;gap:3px;justify-content:center;margin:10px 0}
-.limb{border:1px solid #333;cursor:pointer;padding:0}
-.limb.sel{outline:3px solid #f5b800;outline-offset:1px}
-.palette{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:260px;margin:0 auto}
-.swatch{aspect-ratio:1;border:1px solid #555;cursor:pointer;padding:0;border-radius:2px}
-.swatch.on{outline:3px solid #0b5fb8;outline-offset:1px}
-.tabs2{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
-/* code + misc */
-pre{background:#f7f9fc;border:1px solid var(--line);padding:10px;overflow-x:auto;font:12px/1.5 Consolas,Menlo,monospace;margin:0}
-table.ref{width:100%;border-collapse:collapse}
-table.ref th{text-align:left;background:#eef3f9;padding:5px 8px}
-table.ref td{padding:5px 8px;border-top:1px solid #e3ecf6;vertical-align:top}
-code{font:12px Consolas,Menlo,monospace;color:#7b2e2f}
-.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(0,0,0,.45);padding:12px}
+table.lb tr:first-child td:first-child{color:#ffd86b;font-weight:700}
+.srv{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;margin-bottom:10px}
+.srv .who{color:var(--muted);font-size:14px}
+.mode{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:rgba(74,125,255,.55);border-radius:10px;padding:1px 8px}
+.mode.collect{background:rgba(255,170,0,.55)}.mode.survive{background:rgba(255,70,90,.6)}.mode.hangout{background:rgba(25,210,122,.55)}
+/* catalog + avatar */
+.shop{display:grid;grid-template-columns:180px minmax(0,1fr);gap:20px}
+.cats a{display:block;padding:9px 14px;color:var(--ink);font-weight:700;border-radius:10px;opacity:.8}
+.cats a.on{background:linear-gradient(90deg,rgba(124,92,255,.4),rgba(79,209,255,.1));opacity:1}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+.it{background:var(--glass);border:1px solid var(--edge);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative;color:var(--ink)}
+.it .pic{aspect-ratio:1;background:radial-gradient(circle at 50% 35%,rgba(124,92,255,.35),rgba(5,8,26,.9));display:grid;place-items:center;color:var(--muted);font-size:12px}
+.it .pic img{width:100%;height:100%;object-fit:contain}
+.it .n{font-weight:700;padding:7px 10px 0}
+.it .p{padding:0 10px 8px}
+.it .act{padding:0 10px 10px}
+.it.wearing{border-color:var(--green);box-shadow:0 0 0 1px var(--green),0 0 18px rgba(25,210,122,.35)}
+.it .badge{position:absolute;left:8px;top:8px;z-index:2;background:var(--green);color:#03210f;font-size:11px;font-weight:800;border-radius:8px;padding:1px 7px}
+.av{display:grid;grid-template-columns:360px minmax(0,1fr);gap:22px}
+.stage{position:relative;aspect-ratio:1;border-radius:18px;border:1px solid var(--edge);overflow:hidden;background:#050818;box-shadow:var(--shadow)}
+.stage canvas{width:100%;height:100%;display:block;cursor:grab}
+.stage .nogl,.hero-stage .nogl{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);text-align:center;padding:20px}
+.figure{display:grid;grid-template-columns:repeat(4,36px);grid-template-rows:46px 68px 62px;gap:4px;justify-content:center;margin:12px 0 16px}
+.limb{border:0;cursor:pointer;padding:0;border-radius:4px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.limb.sel{outline:3px solid var(--cyan);outline-offset:2px;box-shadow:0 0 14px var(--cyan)}
+.palette{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;max-width:340px}
+.swatch{aspect-ratio:1;border:0;cursor:pointer;padding:0;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);transition:transform .12s}
+.swatch:hover{transform:scale(1.12)}
+.swatch.on{outline:3px solid var(--cyan);outline-offset:1px}
+pre{background:rgba(0,0,0,.35);border:1px solid var(--edge);border-radius:12px;padding:12px;overflow-x:auto;font:13px/1.5 Consolas,Menlo,monospace;margin:0}
+code{font:13px Consolas,Menlo,monospace;color:#ffb4e6}
+table.ref{width:100%;border-collapse:collapse;background:var(--glass);border:1px solid var(--edge);border-radius:14px;overflow:hidden}
+table.ref th{text-align:left;padding:9px 12px;border-bottom:1px solid var(--edge);font-size:13px;color:var(--muted)}
+table.ref td{padding:8px 12px;border-bottom:1px solid rgba(130,150,255,.08);vertical-align:top}
+/* modal + warp */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(3,5,18,.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);padding:12px}
 .modal[hidden]{display:none}
-.dialog{width:min(420px,100%);background:#f4f4f4;border:1px solid #444;border-radius:8px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.5)}
-.dialog .t{background:linear-gradient(#4b9ae6,#0b5fb8);color:#fff;font-weight:bold;padding:9px 14px}
-.dialog .b{padding:14px;display:grid;gap:10px}
-.bar{height:14px;border:1px solid #8ea6c2;border-radius:7px;padding:2px;background:#eef3f9}
-.bar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(#7ad35a,#3c9b22);animation:fill 1.6s ease-out forwards}
-@keyframes fill{to{width:100%}}
-footer{max-width:1000px;margin:20px auto 0;padding:12px;border-top:1px solid var(--line);color:var(--muted);font-size:11px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-@media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
-@media (max-width:760px){.cols,.hero,.gp{grid-template-columns:minmax(0,1fr)}.search{margin-left:0;width:100%}.search input{flex:1;width:auto}}
-@media (max-width:480px){.welcome{grid-template-columns:90px minmax(0,1fr)}.btn.big{width:100%}}
+.dialog{width:min(440px,100%);background:var(--glass2);border:1px solid var(--edge);border-radius:18px;box-shadow:var(--shadow);padding:24px;display:grid;gap:12px;text-align:center}
+.dialog h2{font-size:22px}
+#warp{position:fixed;inset:0;z-index:60;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .25s}
+#warp.on{opacity:1}
+.spin{width:46px;height:46px;margin:4px auto}
+footer{padding:16px 20px;color:var(--muted);font-size:13px;border-top:1px solid var(--edge);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(5,8,26,.7)}
+@media (prefers-reduced-motion:reduce){.btn.play::after,.live::before{animation:none}.tilt{transition:none}}
+@media (max-width:1050px){.land{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.land .hero-stage{display:none}}
+@media (max-width:900px){.menu{display:block}.side{position:fixed;left:0;top:54px;z-index:25;transform:translateX(-100%);transition:transform .2s;background:rgba(10,14,40,.95)}.side.open{transform:none}.bar .nl{display:none}}
+@media (max-width:760px){.gp,.av,.shop,.land,.welcome{grid-template-columns:minmax(0,1fr)}.land h1{font-size:34px}.land{padding:20px}.statrow{grid-template-columns:repeat(2,1fr)}.cats{display:flex;gap:6px;flex-wrap:wrap}.welcome .hero-stage{min-height:240px}}
+.galaxy .lbl{max-width:120px;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:560px){.logo{font-size:18px}.bar .btn-s{padding:5px 10px}.search{display:none}.bar .who{display:none}h1{font-size:27px}}
 </style>
 </head>
 <body>
-<header class="masthead"><div class="in">
-  <a class="logo" href="#home"><i></i>Nebula</a>
-  <div class="acct" id="acct"></div>
-</div></header>
-<nav class="nav"><div class="in" id="nav">
-  <a href="#home" data-r="home">Home</a>
-  <a href="#games" data-r="games">Games</a>
-  <a href="#catalog" data-r="catalog">Catalog</a>
-  <a href="#character" data-r="character">Character</a>
-  <a href="#create" data-r="create">Create</a>
-  <a href="#download" data-r="download">Download</a>
-  <form class="search" id="search"><input id="q" type="search" placeholder="Search games" aria-label="Search games"><button class="btn" type="submit">Search</button></form>
-</div></nav>
-<div class="page">
-  <div id="demo" class="notice" hidden>Demo mode: no Nebula server is reachable, so accounts, Stardust and purchases are saved only in this browser. Deploy the Nebula server for real accounts.</div>
-  <main id="view"></main>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="warp" aria-hidden="true"></canvas>
+<header class="bar">
+  <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button>
+  <a class="logo" href="#home"><span class="orb"></span>NEBULA</a>
+  <a class="nl" href="#games" data-r="games">Games</a>
+  <a class="nl" href="#catalog" data-r="catalog">Catalog</a>
+  <a class="nl" href="#create" data-r="create">Create</a>
+  <form class="search" id="search"><input id="q" type="search" placeholder="Search" aria-label="Search games"></form>
+  <div class="right" id="acct"></div>
+</header>
+<div class="wrap">
+  <nav class="side" id="side" aria-label="Main">
+    <a class="me" href="#avatar" id="side-me" hidden><span class="head" id="side-head"></span><span id="side-name"></span></a>
+    <a class="sl" href="#home" data-r="home"><span class="ico"></span>Home</a>
+    <a class="sl" href="#games" data-r="games"><span class="ico"></span>Games</a>
+    <a class="sl" href="#avatar" data-r="avatar"><span class="ico"></span>Avatar</a>
+    <a class="sl" href="#catalog" data-r="catalog"><span class="ico"></span>Catalog</a>
+    <a class="sl" href="#create" data-r="create"><span class="ico"></span>Create</a>
+    <a class="sl" href="#download" data-r="download"><span class="ico"></span>Download</a>
+    <a class="btn green dl" href="#download">Get Nebula Player</a>
+  </nav>
+  <main>
+    <div id="demo" class="notice" hidden>Demo mode: no Nebula server is reachable, so accounts, Stardust and purchases are saved only in this browser.</div>
+    <div id="view"></div>
+  </main>
 </div>
-<footer><span>Nebula: a platform for blocky games</span><span>Players need Nebula Player for Windows to play.</span></footer>
-
-<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-t">
-  <div class="dialog"><div class="t" id="modal-t"></div><div class="b" id="modal-b"></div></div>
-</div>
-
+<footer><span>Nebula: play and hang out in worlds made of bricks</span><span>Nebula Player for Windows is required to play.</span></footer>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true"><div class="dialog" id="modal-b"></div></div>
 <script>/*__ENGINE__*/</script>
 <script>
 {
@@ -164,7 +235,7 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = t => { if (t == null) return '-'; const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s < 10 ? '0' : ''}${s.toFixed(2)}`; };
 const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
-const MODE = { race: 'Race', collect: 'Collect', survive: 'Survive' };
+const MODE = { race: 'Race', collect: 'Collect', survive: 'Survive', hangout: 'Hangout' };
 const gameById = id => GAMES.find(g => g.id === id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem('nebula.site.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -189,6 +260,7 @@ const ServerApi = {
   stats() { return this.call('GET', '/api/games').then(d => Object.fromEntries(d.games.map(g => [g.id, g]))); },
   board(id) { return this.call('GET', '/api/leaderboard?game=' + encodeURIComponent(id)).then(d => d.rows); },
   ticket(id) { return this.call('POST', '/api/play/ticket', { gameId: id }); },
+  servers(id) { return this.call('GET', '/api/servers?game=' + encodeURIComponent(id)).then(d => d.servers); },
 };
 const DemoApi = {
   mode: 'demo',
@@ -233,6 +305,7 @@ const DemoApi = {
   async stats() { return {}; },
   async board() { return []; },
   async ticket(id) { return { url: `nebula://play/${id}` }; },
+  async servers() { return []; },
 };
 let Api = ServerApi, user = null, stats = {};
 
@@ -240,16 +313,23 @@ let Api = ServerApi, user = null, stats = {};
 let gl3d = null; // { renderer, canvas } shared offscreen renderer for item pictures
 const STAGE_THEME = (() => {
   const h = NB.M.hex;
-  return { sky: '#4f8fd6', fog: '#dcebfa', fogNear: 60, fogFar: 200, sun: [0.5, 1, 0.6], skyTopRGB: h('#6aa8ea'), fogRGB: h('#e6f1fc'), starRGB: [1, 1, 1],
-    sunRGB: [1, 0.96, 0.88], skyAmbRGB: [0.55, 0.6, 0.68], groundAmbRGB: [0.35, 0.33, 0.3], shadows: true, night: false };
+  return { fogNear: 60, fogFar: 220, sun: [0.6, 0.9, 0.7], skyTopRGB: h('#0b0a2a'), fogRGB: h('#2a1f6b'), starRGB: [1, 1, 1],
+    sunRGB: [1, 0.94, 1], skyAmbRGB: [0.5, 0.52, 0.72], groundAmbRGB: [0.22, 0.2, 0.34], shadows: true, night: true };
 })();
+// a little floating asteroid for the character to stand on
+const ROCKS = [[0, -0.45, 0, 4.2, 0.9, 4.2], [0.6, -1.2, -0.4, 3.2, 1, 3], [-0.7, -1.1, 0.6, 2.6, 1, 2.4], [0.1, -1.9, 0.1, 2, 1, 2], [1.7, -0.6, 1.2, 1.2, 0.8, 1.3], [-1.8, -0.7, -1.1, 1.1, 0.7, 1.2]];
 function drawAvatarScene(r, av, yaw, opts) {
   const M = NB.M;
-  const o = Object.assign({ dist: 7.2, y: 1.25, pitch: 0.12, plate: true }, opts);
+  const o = Object.assign({ dist: 7.2, y: 1.25, pitch: 0.12, plate: true, t: 0 }, opts);
+  const bob = o.asteroid ? Math.sin(o.t * 1.3) * 0.12 : 0;
   const cam = { target: [0, o.y, 0], eye: [Math.sin(yaw) * o.dist, o.y + Math.sin(o.pitch) * o.dist, Math.cos(yaw) * o.dist] };
   r.begin(cam, STAGE_THEME, [0, 0, 0]);
-  if (o.plate) r.box(M.chain(M.T(0, -0.25, 0), M.S(4, 0.5, 4)), NB.M.hex('#4b974b'));
-  NB.Avatar.draw(r, M.ident(), av, { swing: 0 });
+  if (o.asteroid) {
+    for (const [x, y, z, sx, sy, sz] of ROCKS) r.box(M.chain(M.T(x, y + bob, z), M.S(sx, sy, sz)), NB.M.hex('#6b6f8f'), { material: 'slate' });
+    r.box(M.chain(M.T(-1.4, 0.15 + bob, 1.3), M.S(0.5, 0.5, 0.5)), NB.M.hex('#4fd1ff'), { material: 'neon', glow: 1 });
+    r.box(M.chain(M.T(1.5, 0.1 + bob, -1.2), M.S(0.4, 0.4, 0.4)), NB.M.hex('#c77dff'), { material: 'neon', glow: 1 });
+  } else if (o.plate) r.box(M.chain(M.T(0, -0.25, 0), M.S(4, 0.5, 4)), NB.M.hex('#6b6f8f'), { material: 'slate' });
+  NB.Avatar.draw(r, M.T(0, bob, 0), av, { swing: 0, t: o.t, emote: o.emote });
   r.end();
 }
 function makeRenderer(canvas) { try { return new NB.Renderer(canvas); } catch { return null; } }
@@ -274,193 +354,336 @@ function itemPicture(item, av) {
   } else drawAvatarScene(r, look, 0.5, { dist: 3.1, y: 2.0, pitch: 0.15, plate: false });
   return (gl3d.cache[key] = gl3d.canvas.toDataURL('image/png'));
 }
-// live rotating stage (character page + home portrait)
-let stage = null;
+// live rotating stages (avatar editor, landing hero, home welcome)
+let stages = [];
+function stopStages() { for (const st of stages) cancelAnimationFrame(st.raf); stages = []; }
 function mountStage(el, getAvatar, opts) {
-  if (stage) { cancelAnimationFrame(stage.raf); stage = null; }
   const c = document.createElement('canvas'); el.appendChild(c);
   const r = makeRenderer(c);
   if (!r) { el.insertAdjacentHTML('beforeend', '<div class="nogl">Your browser could not start 3D graphics, so the character preview is off.</div>'); return; }
-  stage = { yaw: 0.6, raf: 0, drag: null };
-  c.addEventListener('pointerdown', e => { stage.drag = e.clientX; c.setPointerCapture(e.pointerId); });
-  c.addEventListener('pointermove', e => { if (stage.drag != null) { stage.yaw -= (e.clientX - stage.drag) * 0.01; stage.drag = e.clientX; } });
-  c.addEventListener('pointerup', () => { stage.drag = null; });
+  const st = { yaw: (opts && opts.yaw) || 0.6, raf: 0, drag: null, spin: 0, emote: null, emoteUntil: 0 };
+  stages.push(st);
+  c.addEventListener('pointerdown', e => { st.drag = e.clientX; st.spin = 0; c.setPointerCapture(e.pointerId); c.style.cursor = 'grabbing'; });
+  c.addEventListener('pointermove', e => { if (st.drag != null) { const d = (e.clientX - st.drag) * 0.012; st.yaw -= d; st.spin = -d; st.drag = e.clientX; } });
+  c.addEventListener('pointerup', () => { st.drag = null; c.style.cursor = ''; });
+  // a click (without dragging) makes the character do a random emote
+  c.addEventListener('click', () => { if (Math.abs(st.spin) < 0.01) { st.emote = ['wave', 'dance', 'cheer'][Math.floor(Math.random() * 3)]; st.emoteUntil = performance.now() + 2600; } });
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const loop = () => {
     if (!c.isConnected) return;
     r.resize('classic');
-    if (stage.drag == null && !reduce) stage.yaw += 0.006;
-    drawAvatarScene(r, getAvatar(), stage.yaw, opts);
-    stage.raf = requestAnimationFrame(loop);
+    if (st.drag == null) { st.spin *= 0.95; st.yaw += reduce ? 0 : 0.004 + st.spin; }
+    const now = performance.now();
+    drawAvatarScene(r, getAvatar(), st.yaw, Object.assign({}, opts, { t: now / 1000, emote: now < st.emoteUntil ? st.emote : null }));
+    st.raf = requestAnimationFrame(loop);
   };
   loop();
 }
 
+// ---------------- starfield background: parallax with the mouse, the odd shooting star ----------------
+(() => {
+  const c = document.getElementById('sky'), ctx = c.getContext('2d');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W = 0, H = 0, stars = [], mx = 0, my = 0, tx = 0, ty = 0, shoot = null;
+  const size = () => {
+    const d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; c.width = W * d; c.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    stars = Array.from({ length: Math.round(W * H / 2600) }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() ** 2, tw: Math.random() * 6 }));
+  };
+  size(); addEventListener('resize', size);
+  addEventListener('pointermove', e => { tx = (e.clientX / W - 0.5); ty = (e.clientY / H - 0.5); });
+  const draw = t => {
+    mx += (tx - mx) * 0.05; my += (ty - my) * 0.05;
+    ctx.clearRect(0, 0, W, H);
+    const sy = scrollY * 0.15;
+    for (const s of stars) {
+      const px = ((s.x - mx * 40 * s.z) % W + W) % W, py = ((s.y - my * 40 * s.z - sy * s.z) % H + H) % H;
+      const a = 0.35 + 0.65 * s.z * (reduce ? 1 : 0.75 + 0.25 * Math.sin(t / 700 + s.tw));
+      ctx.fillStyle = `rgba(${200 + 55 * s.z | 0},${210 + 45 * s.z | 0},255,${a})`;
+      const r = 0.4 + s.z * 1.4; ctx.fillRect(px, py, r, r);
+    }
+    if (!reduce) {
+      if (!shoot && Math.random() < 0.004) shoot = { x: Math.random() * W, y: Math.random() * H * 0.4, life: 1 };
+      if (shoot) {
+        const g = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x - 120, shoot.y - 50);
+        g.addColorStop(0, `rgba(255,255,255,${shoot.life})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y); ctx.lineTo(shoot.x - 120, shoot.y - 50); ctx.stroke();
+        shoot.x += 14; shoot.y += 6; shoot.life -= 0.025; if (shoot.life <= 0) shoot = null;
+      }
+      requestAnimationFrame(draw);
+    }
+  };
+  requestAnimationFrame(draw);
+})();
+
+// ---------------- warp-speed launch effect ----------------
+function warp(ms) {
+  const c = document.getElementById('warp'), ctx = c.getContext('2d');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+  const W = c.width = innerWidth, H = c.height = innerHeight, cx = W / 2, cy = H / 2;
+  const lines = Array.from({ length: 260 }, () => ({ a: Math.random() * Math.PI * 2, d: Math.random() * 40, v: 2 + Math.random() * 6 }));
+  c.classList.add('on');
+  const t0 = performance.now();
+  return new Promise(done => {
+    const f = now => {
+      const k = Math.min(1, (now - t0) / ms);
+      ctx.fillStyle = `rgba(3,5,18,${0.35 + k * 0.4})`; ctx.fillRect(0, 0, W, H);
+      for (const l of lines) {
+        const d0 = l.d; l.d += l.v * (1 + k * 22); l.v *= 1.02;
+        ctx.strokeStyle = `hsla(${200 + (l.a * 40) % 80},100%,${70 + k * 25}%,${0.3 + k * 0.7})`; ctx.lineWidth = 1 + k * 2;
+        ctx.beginPath(); ctx.moveTo(cx + Math.cos(l.a) * d0, cy + Math.sin(l.a) * d0); ctx.lineTo(cx + Math.cos(l.a) * l.d, cy + Math.sin(l.a) * l.d); ctx.stroke();
+        if (l.d > Math.hypot(W, H)) { l.d = Math.random() * 30; l.v = 2 + Math.random() * 6; }
+      }
+      if (k < 1) requestAnimationFrame(f);
+      else { c.classList.remove('on'); setTimeout(() => ctx.clearRect(0, 0, W, H), 260); done(); }
+    };
+    requestAnimationFrame(f);
+  });
+}
+
+// ---------------- tilt cards: follow the mouse ----------------
+document.addEventListener('pointermove', e => {
+  const el = e.target.closest && e.target.closest('.tilt');
+  document.querySelectorAll('.tilt[style*="--rx"]').forEach(x => { if (x !== el) { x.style.removeProperty('--rx'); x.style.removeProperty('--ry'); } });
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const b = el.getBoundingClientRect(), px = (e.clientX - b.left) / b.width, py = (e.clientY - b.top) / b.height;
+  el.style.setProperty('--ry', ((px - 0.5) * 14).toFixed(2) + 'deg'); el.style.setProperty('--rx', ((0.5 - py) * 14).toFixed(2) + 'deg');
+  el.style.setProperty('--gx', (px * 100).toFixed(0) + '%'); el.style.setProperty('--gy', (py * 100).toFixed(0) + '%');
+});
+
 // ---------------- pages ----------------
-const card = g => `<a class="gcard" href="#game-${esc(g.id)}"><img src="${g.img}" alt="" loading="lazy"><b>${esc(g.title)}</b>
-  <span class="small muted">by ${esc(g.author)}</span><br><span class="mode ${g.mode}">${MODE[g.mode]}</span> <span class="stars small" title="Difficulty">${stars(g.difficulty)}</span>
-  ${stats[g.id] ? `<div class="small muted">Played ${stats[g.id].plays} times</div>` : ''}</a>`;
+const thumb = g => g.sq || g.img;
+const playingText = g => { const st = stats[g.id] || {}; return g.mode === 'hangout' ? `<span class="live">${st.playing || 0} playing</span>` : `${st.plays || 0} visits`; };
+const card = g => `<a class="gc tilt" href="#game-${esc(g.id)}"><span class="glare"></span><img src="${thumb(g)}" alt="" loading="lazy"><div class="t">${esc(g.title)}</div><div class="m"><span>${playingText(g)}</span><span class="mode ${g.mode}">${MODE[g.mode]}</span></div></a>`;
+const headshot = av => itemPicture(null, av) || '';
+const row = (title, list, more) => list.length ? `<section class="sec"><div class="sec-h"><h2>${title}</h2>${more ? `<a href="${more}">See All</a>` : ''}</div><div class="row">${list.map(card).join('')}</div></section>` : '';
+const byPlays = (a, b) => ((stats[b.id] || {}).playing || 0) - ((stats[a.id] || {}).playing || 0) || ((stats[b.id] || {}).plays || 0) - ((stats[a.id] || {}).plays || 0);
 
 function home() {
-  const f = GAMES[0];
-  const popular = GAMES.slice().sort((a, b) => ((stats[b.id] || {}).plays || 0) - ((stats[a.id] || {}).plays || 0));
-  const side = user ? `
-    <div class="box"><div class="box-h">Hello, ${esc(user.name)}!</div><div class="box-b">
-      <div class="welcome"><div class="portrait" id="portrait"></div><div>
-        <p>You have <b class="price">${user.stardust} Stardust</b>.</p>
-        <p class="small muted">Clear games to earn more, then spend it in the Catalog.</p>
-        <p><a class="btn" href="#character">Edit Character</a></p><p><a class="btn" href="#catalog">Shop the Catalog</a></p>
-      </div></div></div></div>` : `
-    <div class="box"><div class="box-h">Sign up and play for free</div><div class="box-b">${authForm('signup')}</div></div>`;
-  return `
-  <div class="hero">
-    <div class="shot"><img src="${f.hero}" alt="${esc(f.title)} screenshot"><div class="cap"><h1>Jump in. Build up. Show off.</h1><p>Obbies, towers and survival games made of bricks. Earn Stardust, dress up your character and climb the leaderboards.</p></div></div>
-    <div>${side}</div>
-  </div>
-  <div class="box"><div class="box-h">Featured Games <a href="#games">See all games</a></div><div class="box-b"><div class="grid">${popular.slice(0, 5).map(card).join('')}</div></div></div>
-  <div class="cols"><div>
-    <div class="box"><div class="box-h">How Nebula works</div><div class="box-b">
-      <ol style="margin:0;padding-left:20px"><li><a href="#download">Download Nebula Player</a> for Windows.</li><li>${user ? 'You are logged in.' : '<a href="#signup">Make an account</a> (no email needed).'}</li><li>Press <b>Play</b> on any game. It opens in Nebula Player.</li><li>Clear games for Stardust and spend it in the <a href="#catalog">Catalog</a>.</li></ol>
-    </div></div></div>
-    <div><div class="box"><div class="box-h">New in the Catalog</div><div class="box-b" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
-      ${['hat-crown', 'hat-wizard', 'trail-rainbow'].map(id => { const it = Items.byId[id]; const pic = itemPicture(it); return `<a href="#catalog" title="${esc(it.name)}" class="item" style="padding:4px"><div class="pic">${pic ? `<img src="${pic}" alt="${esc(it.name)}">` : esc(it.name)}</div><span class="price small">${it.price}</span></a>`; }).join('')}
-    </div></div></div></div>`;
+  if (!user) {
+    return `<section class="land">
+      <div><h1>Your universe of block games.</h1><p>Race obbies, climb neon towers, survive rising lava and hang out with friends in Nebula Plaza.</p>
+        <div class="stat3"><div><b>${GAMES.length}</b><span class="muted small">worlds</span></div><div><b>${Items.ITEMS.length}</b><span class="muted small">items</span></div><div><b class="live">${GAMES.reduce((n, g) => n + ((stats[g.id] || {}).playing || 0), 0)}</b><span class="muted small">online now</span></div></div></div>
+      <div class="hero-stage" id="hero"><span class="hint">drag to spin · click to wave</span></div>
+      <div class="card"><h2 style="margin-bottom:4px">Join Nebula</h2>${authForm('signup')}</div></section>
+      ${row('Popular Worlds', GAMES.slice().sort(byPlays), '#games')}`;
+  }
+  const owned = user.owned.length;
+  return `<section class="welcome"><div>
+      <h1>Welcome back, ${esc(user.name)}!</h1><p class="muted" style="margin-top:6px">Ready for launch? Pick a world below, or drop into the Plaza and say hi.</p>
+      <div class="stat3"><div><b class="dust" data-count="${user.stardust}">${user.stardust}</b><span class="muted small">Stardust</span></div>
+        <div><b>${owned}</b><span class="muted small">items owned</span></div>
+        <div><b class="live">${(stats.plaza || {}).playing || 0}</b><span class="muted small">in the Plaza</span></div></div>
+      <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="btn green" data-play="plaza">Hang out in the Plaza</button><a class="btn" href="#avatar">Edit Avatar</a></div>
+    </div><div class="hero-stage" id="hero"><span class="hint">drag to spin · click to wave</span></div></section>
+    ${row('Recommended For You', GAMES.slice().sort(byPlays).filter(g => g.mode !== 'hangout'), '#games')}
+    <section class="sec"><div class="sec-h"><h2>New in the Catalog</h2><a href="#catalog">See All</a></div>
+      <div class="items">${['hat-crown', 'hat-wizard', 'face-visor', 'trail-rainbow'].map(id => itemCard(Items.byId[id], false)).join('')}</div></section>`;
 }
 
-let filter = 'all', query = '';
+let query = '';
+let gamesView = innerWidth < 640 ? 'grid' : 'galaxy'; // the galaxy map needs room; phones get the grid
 function gamesPage() {
-  const genres = ['all', ...new Set(GAMES.map(g => g.genre))];
-  const list = GAMES.filter(g => (filter === 'all' || g.genre === filter) && (!query || `${g.title} ${g.genre} ${g.author} ${g.blurb}`.toLowerCase().includes(query)));
-  return `<div class="box"><div class="box-h">Games ${query ? `<span>Results for "${esc(query)}" · <a href="#games" id="clearq">clear</a></span>` : ''}</div><div class="box-b">
-    <div class="filters" style="margin-bottom:12px">${genres.map(x => `<button class="chip" data-filter="${esc(x)}" aria-pressed="${x === filter}">${x === 'all' ? 'All' : esc(x)}</button>`).join('')}</div>
-    ${list.length ? `<div class="grid">${list.map(card).join('')}</div>` : '<p class="muted">No games match. Try "obby" or "tower".</p>'}
-  </div></div>`;
+  const q = query;
+  if (q) {
+    const list = GAMES.filter(g => `${g.title} ${g.genre} ${g.author} ${g.blurb} ${g.mode}`.toLowerCase().includes(q));
+    return `<h1>Results for "${esc(q)}"</h1><p class="muted"><a href="#games" id="clearq">Clear search</a></p>${list.length ? `<div class="row">${list.map(card).join('')}</div>` : '<p>No worlds found. Try "obby" or "hangout".</p>'}`;
+  }
+  return `<div class="sec-h"><h1>Games</h1><div class="viewtoggle" role="group" aria-label="View"><button data-view="galaxy" aria-pressed="${gamesView === 'galaxy'}">Galaxy</button><button data-view="grid" aria-pressed="${gamesView === 'grid'}">Grid</button></div></div>
+    ${gamesView === 'galaxy' ? `<div class="galaxy" id="galaxy"><svg id="orbits"></svg><div class="tip" id="gtip"></div></div>
+      <p class="muted small" style="margin-top:8px">Every planet is a world. Bigger planets get more visits; green ones are live hangouts. Click one to visit it.</p>` : `
+    ${row('Most Visited', GAMES.slice().sort(byPlays))}
+    ${row('Hangouts', GAMES.filter(g => g.mode === 'hangout'))}
+    ${row('Obbies', GAMES.filter(g => g.genre.includes('Obby')))}
+    ${row('Challenges', GAMES.filter(g => g.mode === 'collect' || g.mode === 'survive' || g.genre === 'Tower'))}`}`;
 }
 
+// galaxy map: games orbit a central star; size from visits, colour from the game's theme
+let galaxyRaf = 0;
+function mountGalaxy() {
+  cancelAnimationFrame(galaxyRaf);
+  const box = $('#galaxy'); if (!box) return;
+  const svg = $('#orbits'), tip = $('#gtip');
+  const list = GAMES.slice().sort((a, b) => (a.mode === 'hangout') - (b.mode === 'hangout'));
+  const maxPlays = Math.max(1, ...list.map(g => (stats[g.id] || {}).plays || 0));
+  const planets = list.map((g, i) => {
+    const ring = g.mode === 'hangout' ? 0 : 1 + (i % 3);
+    const el = document.createElement('button');
+    el.className = 'planet'; el.dataset.go = g.id; el.setAttribute('aria-label', g.title);
+    const plays = (stats[g.id] || {}).plays || 0, size = 30 + 26 * Math.sqrt(plays / maxPlays);
+    const col = g.accent || '#7c5cff';
+    el.innerHTML = `<span class="ball" style="width:${size}px;height:${size}px;--glow:${col};background:radial-gradient(circle at 32% 30%,#fff 0,${col} 28%,${g.fog || '#222'} 75%)"></span><span class="lbl"></span>`;
+    el.querySelector('.lbl').textContent = g.title;
+    box.appendChild(el);
+    return { g, el, ring, a: (i / list.length) * Math.PI * 2 + ring, speed: 0.00006 / (ring + 1) * (ring % 2 ? 1 : -1) };
+  });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let hover = null;
+  const layout = t => {
+    const W = box.clientWidth, H = box.clientHeight, cx = W / 2, cy = H / 2;
+    const rx = k => k === 0 ? Math.min(W, H) * 0.16 : Math.min(W * 0.46, H * 0.62) * (0.36 + k * 0.2), ry = k => rx(k) * 0.56;
+    svg.innerHTML = `<defs><radialGradient id="sun"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#ffe27a"/><stop offset="1" stop-color="#ff7ad9" stop-opacity="0"/></radialGradient></defs>` +
+      [0, 1, 2, 3].map(k => `<ellipse cx="${cx}" cy="${cy}" rx="${rx(k)}" ry="${ry(k)}" fill="none" stroke="rgba(130,150,255,.22)" stroke-dasharray="3 6"/>`).join('') +
+      `<circle cx="${cx}" cy="${cy}" r="58" fill="url(#sun)"/><circle cx="${cx}" cy="${cy}" r="16" fill="#fff8d6"/>`;
+    for (const p of planets) {
+      if (!reduce && p !== hover) p.a += p.speed * 16;
+      const x = cx + Math.cos(p.a) * rx(p.ring), y = cy + Math.sin(p.a) * ry(p.ring);
+      p.el.style.left = x + 'px'; p.el.style.top = y + 'px'; p.el.style.zIndex = Math.round(y);
+      p.x = x; p.y = y;
+    }
+    if (hover) { tip.style.left = Math.min(W - 230, Math.max(10, hover.x - 110)) + 'px'; tip.style.top = (hover.y > H / 2 ? hover.y - 200 : hover.y + 40) + 'px'; }
+    if (!reduce) galaxyRaf = requestAnimationFrame(layout);
+  };
+  for (const p of planets) {
+    p.el.addEventListener('pointerenter', () => {
+      hover = p; const st = stats[p.g.id] || {};
+      tip.innerHTML = `<img src="${p.g.img}" alt=""><div style="font-weight:700;margin-top:6px"></div><div class="small muted"></div>`;
+      tip.children[1].textContent = p.g.title;
+      tip.children[2].textContent = `${MODE[p.g.mode]} · ${p.g.mode === 'hangout' ? (st.playing || 0) + ' playing' : (st.plays || 0) + ' visits'}`;
+      tip.classList.add('on'); if (reduce) layout();
+    });
+    p.el.addEventListener('pointerleave', () => { hover = null; tip.classList.remove('on'); });
+  }
+  layout(performance.now());
+  if (reduce) addEventListener('resize', layout);
+}
+
+let gameTab = 'about';
 function gamePage(g) {
   const st = stats[g.id] || {};
-  return `<p style="margin:12px 0 0" class="small"><a href="#games">Games</a> &rsaquo; ${esc(g.title)}</p>
-  <div class="gp" style="margin-top:6px">
-    <div class="box" style="margin-top:0"><div class="box-h">${esc(g.title)} <span>by ${esc(g.author)}</span></div><div class="box-b shot"><img src="${g.hero}" alt="${esc(g.title)} screenshot"><p style="margin-top:10px">${esc(g.blurb)}</p></div></div>
-    <div>
-      <div class="box" style="margin-top:0"><div class="box-b" style="display:grid;gap:8px;text-align:center">
-        <button class="btn green big" data-play="${esc(g.id)}">Play</button>
-        <span class="small muted">${user ? 'You earn Stardust when you clear it.' : 'Log in to earn Stardust and get on the leaderboard.'}</span>
-      </div></div>
-      <div class="box"><div class="box-h">Game Info</div><div class="box-b"><table class="kv">
-        <tr><th>Mode</th><td><span class="mode ${g.mode}">${MODE[g.mode]}</span></td></tr>
-        <tr><th>Goal</th><td>${g.mode === 'collect' ? `${g.goal} coins` : g.mode === 'survive' ? `${g.goal} seconds` : 'Reach the finish'}</td></tr>
-        <tr><th>Difficulty</th><td class="stars">${stars(g.difficulty)}</td></tr>
-        <tr><th>Checkpoints</th><td>${g.checkpoints}</td></tr>
-        <tr><th>Double jump</th><td>${g.doubleJump ? 'Yes' : 'No'}</td></tr>
-        ${st.plays != null ? `<tr><th>Played</th><td>${st.plays}</td></tr><tr><th>Cleared</th><td>${st.clears}</td></tr>` : ''}
-      </table></div></div>
-      <div class="box"><div class="box-h">Leaderboard <span>fastest clears</span></div><div id="board" class="box-b muted">Loading...</div></div>
-    </div>
-  </div>`;
+  const tabs = [['about', 'About'], ['board', 'Leaderboard'], ...(g.mode === 'hangout' ? [['servers', 'Servers']] : [])];
+  if (!tabs.some(t => t[0] === gameTab)) gameTab = 'about';
+  return `<div class="gp">
+    <img class="shot" src="${g.hero}" alt="${esc(g.title)} screenshot">
+    <div class="card info">
+      <div><h1 style="font-size:28px">${esc(g.title)}</h1><div class="muted">By <b>${esc(g.author)}</b></div></div>
+      <button class="btn green play" data-play="${esc(g.id)}" aria-label="Play ${esc(g.title)}"></button>
+      <div class="statrow">
+        <div><b>${g.mode === 'hangout' ? (st.playing || 0) : (st.plays || 0)}</b><span>${g.mode === 'hangout' ? 'Playing' : 'Visits'}</span></div>
+        <div><b>${st.clears || 0}</b><span>Clears</span></div>
+        <div><b>${g.maxPlayers || 1}</b><span>Max players</span></div>
+        <div><b>${esc(g.genre)}</b><span>Genre</span></div>
+      </div>
+    </div></div>
+    <div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === gameTab}">${n}</button>`).join('')}</div>
+    <div class="panel" id="panel">${gameTab === 'about' ? `
+      <h3>Description</h3><p style="max-width:70ch">${esc(g.blurb)}</p>
+      <table class="lb" style="max-width:520px"><tr><td>Mode</td><td class="num"><span class="mode ${g.mode}">${MODE[g.mode]}</span></td></tr>
+        <tr><td>Goal</td><td class="num">${g.mode === 'collect' ? `${g.goal} coins` : g.mode === 'survive' ? `${g.goal} seconds` : g.mode === 'hangout' ? 'Chat and explore' : 'Reach the finish'}</td></tr>
+        <tr><td>Difficulty</td><td class="num">${'★'.repeat(g.difficulty)}${'☆'.repeat(3 - g.difficulty)}</td></tr>
+        <tr><td>Double jump</td><td class="num">${g.doubleJump ? 'Yes' : 'No'}</td></tr></table>` : '<p class="muted">Loading...</p>'}</div>`;
 }
-async function fillBoard(g) {
-  const el = $('#board'); if (!el) return;
+async function fillPanel(g) {
+  const el = $('#panel'); if (!el || gameTab === 'about') return;
   try {
-    const rows = await Api.board(g.id);
-    el.classList.remove('muted');
-    el.innerHTML = rows.length ? `<table class="lb"><tr><th>#</th><th>Player</th><th class="num">${g.mode === 'survive' ? 'Time' : 'Best'}</th><th class="num">Clears</th></tr>
-      ${rows.map(r => `<tr><td>${r.rank}</td><td>${esc(r.name)}</td><td class="num">${fmt(r.best)}</td><td class="num">${r.clears}</td></tr>`).join('')}</table>`
-      : `<p class="muted" style="margin:0">${Api.mode === 'demo' ? 'Leaderboards need the Nebula server.' : 'No clears yet. Be the first!'}</p>`;
-  } catch { el.textContent = 'Could not load the leaderboard.'; }
+    if (gameTab === 'board') {
+      const rows = await Api.board(g.id);
+      el.innerHTML = rows.length ? `<table class="lb"><tr><th>#</th><th>Player</th><th class="num">Best</th><th class="num">Clears</th></tr>
+        ${rows.map(r => `<tr><td>${r.rank}</td><td>${esc(r.name)}</td><td class="num">${fmt(r.best)}</td><td class="num">${r.clears}</td></tr>`).join('')}</table>`
+        : `<p class="muted">${Api.mode === 'demo' ? 'Leaderboards need the Nebula server.' : g.mode === 'hangout' ? 'Hangouts have no leaderboard.' : 'No clears yet. Be the first!'}</p>`;
+    } else {
+      const list = await Api.servers(g.id);
+      el.innerHTML = list.length ? list.map(s => `<div class="card srv"><div><b>Server #${s.id}</b> <span class="muted">${s.players.length} of ${s.max} players</span>
+        <div class="who">${s.players.map(esc).join(', ')}</div></div><button class="btn green" data-play="${esc(g.id)}">Join</button></div>`).join('')
+        : `<p class="muted">${Api.mode === 'demo' ? 'Live servers need the Nebula server.' : 'No one is playing right now. Press Play to start a server.'}</p>`;
+    }
+  } catch { el.textContent = 'Could not load this right now.'; }
 }
 
 let shopKind = 'hat';
+function itemCard(it, actions) {
+  const owns = user && user.owned.includes(it.id), wearing = user && user.avatar[it.kind] === it.id, pic = itemPicture(it, user && user.avatar);
+  return `<div class="it tilt${wearing ? ' wearing' : ''}"><span class="glare"></span>${owns ? '<span class="badge">Owned</span>' : ''}<div class="pic">${pic ? `<img src="${pic}" alt="">` : 'no preview'}</div>
+    <div class="n">${esc(it.name)}</div><div class="p"><span class="dust">${it.price}</span></div>
+    ${actions === false ? '' : `<div class="act">${owns ? `<a class="btn" href="#avatar" style="width:100%">Wear</a>` : `<button class="btn green" data-buy="${it.id}" style="width:100%">Buy</button>`}</div>`}</div>`;
+}
 function catalog() {
   const kinds = [['hat', 'Hats'], ['face', 'Faces'], ['trail', 'Trails']];
   const list = Items.ITEMS.filter(i => i.kind === shopKind && i.price > 0).sort((a, b) => a.price - b.price);
-  return `<div class="box"><div class="box-h">Catalog <span>${user ? `You have <b class="price">${user.stardust} Stardust</b>` : '<a href="#login">Log in</a> to shop'}</span></div><div class="box-b">
-    <div class="tabs2">${kinds.map(([k, n]) => `<button class="chip" data-kind="${k}" aria-pressed="${k === shopKind}">${n}</button>`).join('')}</div>
-    <div class="items">${list.map(it => {
-      const owns = user && user.owned.includes(it.id), pic = itemPicture(it, user && user.avatar);
-      return `<div class="item"><div class="pic">${pic ? `<img src="${pic}" alt="">` : 'no preview'}</div><b>${esc(it.name)}</b>
-        <span class="price">${it.price} Stardust</span>
-        ${owns ? `<span class="owned">Owned</span><a class="btn" href="#character">Wear it</a>` : `<button class="btn green" data-buy="${it.id}">Buy</button>`}</div>`;
-    }).join('')}</div>
-    <p class="small muted" style="margin:12px 0 0">Earn Stardust by clearing games: up to 5 paid clears per game each day, with a bonus for your first clear.</p>
-  </div></div>`;
+  return `<div class="sec-h"><h1>Catalog</h1>${user ? `<span>You have <b class="dust" style="color:var(--green)">${user.stardust}</b></span>` : '<a href="#login">Log in to shop</a>'}</div>
+    <div class="shop"><div class="cats">${kinds.map(([k, n]) => `<a href="#catalog" data-shop="${k}" class="${k === shopKind ? 'on' : ''}">${n}</a>`).join('')}
+      <p class="small muted" style="margin-top:14px">Earn Stardust by clearing games, up to 5 paid clears per game each day.</p></div>
+    <div class="items">${list.map(it => itemCard(it)).join('')}</div></div>`;
 }
 
-let draft = null, part = 'shirt';
-function character() {
-  if (!user) return `<div class="box"><div class="box-h">Character</div><div class="box-b"><p>Log in to customize your character.</p>${authForm('login')}</div></div>`;
+let draft = null, part = 'shirt', avTab = 'hat';
+function avatarPage() {
+  if (!user) return `<div class="card" style="max-width:420px;margin:30px auto;padding:22px"><h2>Log in to edit your avatar</h2>${authForm('login')}</div>`;
   if (!draft) draft = Object.assign({}, user.avatar);
-  const slots = [['hat', 'Hats'], ['face', 'Faces'], ['trail', 'Trails']];
   const limbs = { head: 'skin', torso: 'shirt', arm: 'skin', leg: 'pants' };
-  const L = (n, area) => `<button class="limb ${limbs[n] === part ? 'sel' : ''}" data-limb="${n}" style="grid-area:${area};background:${draft[limbs[n]]}" aria-label="${n} colour"></button>`;
-  return `<div class="cols">
-    <div><div class="box"><div class="box-h">Your Character <span class="small">drag to turn</span></div><div class="box-b">
-      <div class="stage" id="stage"></div>
-      <div style="display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap"><button class="btn green" id="save">Save Changes</button><button class="btn" id="undo">Undo</button></div>
-      <p id="savemsg" class="okmsg" style="text-align:center;min-height:20px;margin:6px 0 0"></p>
-    </div></div></div>
-    <div>
-      <div class="box"><div class="box-h">Body Colors</div><div class="box-b">
-        <p class="small muted" style="margin:0">Click a body part, then a color.</p>
-        <div class="figure">${L('head', '1 / 2 / 2 / 4')}${L('arm', '2 / 1 / 3 / 2')}${L('torso', '2 / 2 / 3 / 4')}${L('arm', '2 / 4 / 3 / 5')}${L('leg', '3 / 2 / 4 / 3')}${L('leg', '3 / 3 / 4 / 4')}</div>
-        <div class="palette">${Items.PALETTE.map(c => `<button class="swatch ${draft[part] === c ? 'on' : ''}" data-color="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
-      </div></div>
-      <div class="box"><div class="box-h">Wardrobe <a href="#catalog">Get more</a></div><div class="box-b">
-        ${slots.map(([k, n]) => {
-          const mine = Items.ITEMS.filter(i => i.kind === k && (i.price === 0 || user.owned.includes(i.id)));
-          const opts = (k === 'face' ? [] : [null]).concat(mine.map(i => i.id));
-          return `<h3 style="margin:4px 0 6px">${n}</h3><div class="filters" style="margin-bottom:8px">${opts.map(id => `<button class="chip" data-wear="${k}" data-id="${id || ''}" aria-pressed="${(draft[k] || null) === id}">${id ? esc(Items.byId[id].name) : 'None'}</button>`).join('')}</div>`;
-        }).join('')}
-      </div></div>
-    </div></div>`;
+  const L = (n, area) => `<button class="limb ${limbs[n] === part ? 'sel' : ''}" data-limb="${n}" style="grid-area:${area};background:${draft[limbs[n]]}" aria-label="${n} color"></button>`;
+  const tabs = [['hat', 'Hats'], ['face', 'Faces'], ['trail', 'Trails'], ['body', 'Body Colors']];
+  let pane;
+  if (avTab === 'body') {
+    pane = `<p class="muted">Click a body part, then a color.</p>
+      <div class="figure">${L('head', '1 / 2 / 2 / 4')}${L('arm', '2 / 1 / 3 / 2')}${L('torso', '2 / 2 / 3 / 4')}${L('arm', '2 / 4 / 3 / 5')}${L('leg', '3 / 2 / 4 / 3')}${L('leg', '3 / 3 / 4 / 4')}</div>
+      <div class="palette">${Items.PALETTE.map(c => `<button class="swatch ${draft[part] === c ? 'on' : ''}" data-color="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>`;
+  } else {
+    const mine = Items.ITEMS.filter(i => i.kind === avTab && (i.price === 0 || user.owned.includes(i.id)));
+    const opts = (avTab === 'face' ? [] : [null]).concat(mine.map(i => i.id));
+    pane = `<div class="items">${opts.map(id => {
+      const it = id && Items.byId[id], on = (draft[avTab] || null) === id;
+      const pic = it ? itemPicture(it, draft) : null;
+      return `<button class="it${on ? ' wearing' : ''}" data-wear="${avTab}" data-id="${id || ''}" style="border:0;padding:0;cursor:pointer;text-align:left;font:inherit">
+        <div class="pic">${pic ? `<img src="${pic}" alt="">` : 'None'}</div><div class="n" style="padding-bottom:8px">${it ? esc(it.name) : 'None'}</div></button>`;
+    }).join('')}</div><p class="small muted" style="margin-top:10px">Want more? <a href="#catalog">Visit the Catalog</a>.</p>`;
+  }
+  return `<h1 style="margin-bottom:14px">Avatar Editor</h1><div class="av">
+    <div><div class="stage" id="stage"></div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn green" id="save" style="flex:1">Save</button><button class="btn" id="undo">Undo</button></div>
+      <p id="savemsg" class="ok" style="min-height:22px;margin:8px 0 0"></p></div>
+    <div><div class="tabs" role="tablist" style="margin-top:0">${tabs.map(([k, n]) => `<button class="tab" role="tab" data-avtab="${k}" aria-selected="${k === avTab}">${n}</button>`).join('')}</div>
+      <div class="panel">${pane}</div></div></div>`;
 }
 
 function authForm(kind) {
   const signup = kind === 'signup';
-  return `<form id="auth" data-kind="${kind}" autocomplete="on">
+  return `<form id="auth" data-kind="${kind}" style="text-align:left">
     <label class="f" for="au-name">Username</label><input class="t" id="au-name" name="username" autocomplete="username" maxlength="20" required>
-    <label class="f" for="au-pw">Password</label><input class="t" id="au-pw" type="password" name="password" autocomplete="${signup ? 'new-password' : 'current-password'}" required minlength="${signup ? 8 : 1}">
-    ${signup ? '<p class="small muted" style="margin:6px 0 0">3 to 20 letters, numbers or underscores. No email needed. Don\'t use your real name.</p>' : ''}
+    <label class="f" for="au-pw">Password</label><input class="t" id="au-pw" type="password" name="password" autocomplete="${signup ? 'new-password' : 'current-password'}" required>
+    ${signup ? '<p class="small muted" style="margin:8px 0 0">3 to 20 letters, numbers or underscores. Don\'t use your real name. No email needed.</p>' : ''}
     <div class="err" id="au-err" role="alert"></div>
-    <button class="btn ${signup ? 'green' : 'blue'}" type="submit" style="width:100%">${signup ? 'Sign Up' : 'Log In'}</button>
-    <p class="small" style="margin:8px 0 0;text-align:center">${signup ? 'Have an account? <a href="#login">Log in</a>' : 'New here? <a href="#signup">Sign up</a>'}</p></form>`;
+    <button class="btn ${signup ? 'green' : 'blue'}" type="submit" style="width:100%;min-height:42px;font-size:17px">${signup ? 'Sign Up' : 'Log In'}</button>
+    <p class="small" style="margin:10px 0 0;text-align:center">${signup ? 'Already have an account? <a href="#login">Log In</a>' : 'New to Nebula? <a href="#signup">Sign Up</a>'}</p></form>`;
 }
-const authPage = kind => `<div class="box" style="max-width:380px;margin:20px auto 0"><div class="box-h">${kind === 'signup' ? 'Sign Up' : 'Log In'}</div><div class="box-b">${authForm(kind)}</div></div>`;
+const authPage = kind => `<div class="card" style="max-width:400px;margin:30px auto;padding:24px"><h1 style="font-size:26px;text-align:center">${kind === 'signup' ? 'Sign up and start having fun!' : 'Log in to Nebula'}</h1>${authForm(kind)}</div>`;
 
 function createPage() {
-  const types = [['block', 'Solid platform.'], ['checkpoint', 'Respawn point (index 0, 1, 2 ...).'], ['finish', 'Touch to win a Race.'], ['kill', 'Lava and lasers.'],
+  const types = [['block', 'Solid platform.'], ['checkpoint', 'Respawn point (index 0, 1, 2 ...).'], ['finish', 'Touch to win a race.'], ['kill', 'Lava and lasers.'],
     ['spinner', 'Spinning deadly bar (speed).'], ['mover', 'Rides between pos and to (period).'], ['bounce', 'Launch pad (power).'], ['vanish', 'Disappears after you step on it.'],
-    ['conveyor', 'Pushes players (push).'], ['boost', 'Speed pad.'], ['coin', 'Collectible; Collect mode counts them.'], ['teleport', 'Sends you to target.'],
-    ['zone', 'Changes gravity inside it (gravity).'], ['button', 'Shows, hides or toggles parts with a tag (targets, action).'], ['deco', 'Scenery, no collision.']];
-  return `<div class="box"><div class="box-h">Create a Game</div><div class="box-b">
-    <p>Every Nebula game is one <code>game.json</code> file: parts, a theme, physics and a mode (<b>race</b>, <b>collect</b> or <b>survive</b>). Put it in <code>games/&lt;id&gt;/</code> in the Nebula Player folder and it shows up in your library.</p>
-    <table class="ref"><tr><th>Part type</th><th>What it does</th></tr>${types.map(([t, d]) => `<tr><td><code>${t}</code></td><td>${esc(d)}</td></tr>`).join('')}</table>
-    <p class="small muted" style="margin:10px 0 0">Any part can also move (<code>to</code> + <code>period</code>) or carry a <code>tag</code> and start <code>hidden</code> so a button can switch it.</p>
-  </div></div>`;
+    ['conveyor', 'Pushes players (push).'], ['boost', 'Speed pad.'], ['coin', 'Collectible; collect mode counts them.'], ['teleport', 'Sends you to target.'],
+    ['zone', 'Changes gravity inside it (gravity).'], ['button', 'Shows, hides or toggles tagged parts (targets, action).'], ['deco', 'Scenery, no collision.']];
+  return `<h1>Create</h1><p class="muted" style="max-width:70ch;margin-top:6px">A Nebula game is one <code>game.json</code>: parts, a theme, physics and a mode (<b>race</b>, <b>collect</b>, <b>survive</b> or <b>hangout</b>). Put it in the server's <code>engine/games/&lt;id&gt;/</code> folder and it appears on this site; Nebula Player downloads it when someone presses Play.</p>
+    <section class="sec"><h2 style="margin-bottom:10px">Parts</h2><table class="ref"><tr><th>Type</th><th>What it does</th></tr>${types.map(([t, d]) => `<tr><td><code>${t}</code></td><td>${esc(d)}</td></tr>`).join('')}</table>
+    <p class="small muted" style="margin-top:10px">Any part can set a <code>material</code> (plastic, studs, neon, grass, wood, slate, sand), move (<code>to</code> + <code>period</code>), or carry a <code>tag</code> and start <code>hidden</code> so a button can switch it.</p></section>`;
 }
 
 function downloadPage() {
-  return `<div class="box"><div class="box-h">Download Nebula Player</div><div class="box-b">
-    <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)"><div>
-      <h2 style="margin-bottom:6px">For Windows</h2>
-      <p>Nebula Player runs every game on Nebula. Install it once and the Play buttons on this site open your game in it.</p>
-      <p><a class="btn green big" href="${esc(CONFIG.windowsDownload)}">Download for Windows</a></p>
-      <p class="small muted">Windows may warn about an unrecognized app until the installer is code-signed. Choose <b>More info</b>, then <b>Run anyway</b>.</p>
-    </div><div>
-      <h2 style="margin-bottom:6px">Mac and Linux</h2>
-      <p>Build it from source with Node.js 20 or newer:</p>
-      <pre>cd engine
-npm install
-npm run dist</pre>
-    </div></div>
-  </div></div>`;
+  return `<div class="card" style="padding:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center">
+    <div><h1>Download Nebula Player</h1><p style="margin-top:10px">Nebula Player runs the games. Install it once; after that, every <b>Play</b> button on this site opens your game in it, already logged in.</p>
+      <a class="btn green" style="min-height:52px;font-size:20px;padding:8px 26px" href="${esc(CONFIG.windowsDownload)}">Download for Windows</a>
+      <p class="small muted" style="margin-top:12px">Windows may say the app is unrecognized until the installer is signed: choose <b>More info</b>, then <b>Run anyway</b>.</p></div>
+    <ol style="margin:0;padding-left:20px;line-height:1.8"><li>Download and run the installer.</li><li>Come back here and <a href="#login">log in</a>.</li><li>Pick a game and press <b>Play</b>.</li><li>Allow your browser to open Nebula Player.</li></ol></div>`;
 }
 
-// ---------------- router + header ----------------
-function header() {
+// ---------------- router + chrome ----------------
+function chrome() {
   $('#acct').innerHTML = user
-    ? `<span>Logged in as <b>${esc(user.name)}</b></span><span class="dust">Stardust: ${user.stardust}</span><a href="#" id="logout">Log out</a>`
-    : `<a href="#login">Log in</a><a class="btn green" href="#signup" style="min-height:28px;padding:3px 12px">Sign Up</a>`;
+    ? `<span class="dust" title="Stardust" data-count="${user.stardust}">${lastDust == null ? user.stardust : lastDust}</span><span class="who">${esc(user.name)}</span><a class="btn-s" href="#" id="logout">Log Out</a>`
+    : `<a class="btn-s hot" href="#signup">Sign Up</a><a class="btn-s" href="#login">Log In</a>`;
+  $('#side-me').hidden = !user;
+  if (user) { $('#side-name').textContent = user.name; const pic = headshot(user.avatar); $('#side-head').innerHTML = pic ? `<img src="${pic}" alt="">` : ''; }
+}
+// Stardust counts up (or down) to its new value
+let lastDust = null;
+function countUp() {
+  const els = [...document.querySelectorAll('[data-count]')];
+  if (!els.length) return;
+  const to = +els[0].dataset.count, from = lastDust == null ? to : lastDust;
+  lastDust = to;
+  if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) { els.forEach(e => e.textContent = to); return; }
+  const t0 = performance.now();
+  const f = now => { const k = Math.min(1, (now - t0) / 900), v = Math.round(from + (to - from) * (1 - (1 - k) ** 3)); els.forEach(e => e.textContent = v); if (k < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
 }
 function render() {
   const h = location.hash.slice(1) || 'home';
@@ -468,55 +691,64 @@ function render() {
   if (h.startsWith('game-') && (g = gameById(h.slice(5)))) { html = gamePage(g); tab = 'games'; }
   else if (h === 'games') html = gamesPage();
   else if (h === 'catalog') html = catalog();
-  else if (h === 'character') html = character();
+  else if (h === 'avatar') html = avatarPage();
   else if (h === 'create') html = createPage();
   else if (h === 'download') html = downloadPage();
   else if (h === 'login' || h === 'signup') { html = user ? home() : authPage(h); tab = user ? 'home' : ''; }
   else { html = home(); tab = 'home'; }
-  header();
-  if (stage) { cancelAnimationFrame(stage.raf); stage = null; }
+  chrome();
+  stopStages(); cancelAnimationFrame(galaxyRaf);
   $('#view').innerHTML = html;
-  for (const a of document.querySelectorAll('#nav a')) a.classList.toggle('on', a.dataset.r === tab);
-  document.title = g ? `${g.title} - Nebula` : 'Nebula - Play Games';
-  if (g) fillBoard(g);
-  if ($('#stage')) mountStage($('#stage'), () => draft, {});
-  if ($('#portrait') && user) { const pic = itemPicture(null, user.avatar); if (pic) $('#portrait').innerHTML = `<img src="${pic}" alt="Your character">`; }
+  for (const a of document.querySelectorAll('[data-r]')) a.classList.toggle('on', a.dataset.r === tab);
+  document.title = g ? `${g.title} - Nebula` : 'Nebula';
+  $('#side').classList.remove('open'); $('#menu').setAttribute('aria-expanded', 'false');
+  if (g) fillPanel(g);
+  if ($('#stage')) mountStage($('#stage'), () => draft, { dist: 6.2, y: 0.9, pitch: 0.16, asteroid: true });
+  if ($('#hero')) { const look = user ? user.avatar : Object.assign({}, Items.DEFAULT_AVATAR, { hat: 'hat-wizard', face: 'face-visor', shirt: '#6b327c' }); mountStage($('#hero'), () => look, { dist: 7, y: 0.9, pitch: 0.18, asteroid: true, yaw: 0.9 }); }
+  if ($('#galaxy')) mountGalaxy();
+  countUp();
 }
 const go = h => { if (location.hash === '#' + h) render(); else location.hash = h; };
-
-function modal(title, body) { $('#modal-t').textContent = title; $('#modal-b').innerHTML = body; $('#modal').hidden = false; const f = $('#modal-b button, #modal-b a'); if (f) f.focus(); }
+function modal(html) { $('#modal-b').innerHTML = html; $('#modal').hidden = false; const f = $('#modal-b button, #modal-b a'); if (f) f.focus(); }
 const closeModal = () => { $('#modal').hidden = true; };
 
 async function play(id) {
   const g = gameById(id);
   if (!user) {
-    modal('Play ' + g.title, `<p>You are not logged in, so you will play as a guest: no Stardust and no leaderboard.</p>
-      <a class="btn green" href="nebula://play/${esc(id)}" data-close>Play as Guest</a><a class="btn blue" href="#login" data-close>Log In First</a>
-      <p class="small muted" style="margin:0">Don't have Nebula Player? <a href="#download" data-close>Download it</a>.</p>`);
+    modal(`<h2>Log in to play</h2><p>You need a Nebula account to play ${esc(g.title)}. It's free and takes a few seconds.</p>
+      <a class="btn green" href="#signup" data-close>Sign Up</a><a class="btn" href="#login" data-close>Log In</a>`);
     return;
   }
-  modal('Starting Nebula Player', `<b style="font-size:16px">${esc(g.title)}</b><div class="bar"><i></i></div>
-    <p class="small muted" style="margin:0">Your game opens in Nebula Player. If your browser asks, allow it to open the app.</p>
-    <p class="small muted" style="margin:0">Nothing happened? <a href="#download" data-close>Download Nebula Player</a>, then press Play again.</p>
+  const ticket = Api.ticket(id);
+  await warp(1100);
+  modal(`<span class="orb spin" aria-hidden="true" style="width:46px;height:46px"></span><h2>Warping to ${esc(g.title)}...</h2>
+    <p class="muted small" id="play-note" style="margin:0">Allow your browser to open Nebula Player if it asks.</p>
+    <a class="btn green" href="#download" data-close>Download and Install Nebula</a>
     <button class="btn" data-close>Close</button>`);
-  try { const t = await Api.ticket(id); location.href = t.url; }
-  catch (e) { $('#modal-b').insertAdjacentHTML('afterbegin', `<p class="err">${esc(e.message)}</p>`); }
+  try { const t = await ticket; location.href = t.url; }
+  catch (e) { $('#play-note').textContent = e.message; $('#play-note').className = 'err'; }
 }
 
 document.addEventListener('click', async e => {
   const t = e.target;
   if (t.closest('[data-close]')) closeModal();
   if (t.id === 'modal') closeModal();
+  if (t.closest('#menu')) { const o = $('#side').classList.toggle('open'); $('#menu').setAttribute('aria-expanded', String(o)); }
   if (t.id === 'logout') { e.preventDefault(); await Api.logout(); user = null; draft = null; go('home'); }
   const p = t.closest('[data-play]'); if (p) play(p.dataset.play);
-  const f = t.closest('[data-filter]'); if (f) { filter = f.dataset.filter; render(); }
-  const k = t.closest('[data-kind]'); if (k && k.tagName === 'BUTTON') { shopKind = k.dataset.kind; render(); }
+  const tb = t.closest('[data-tab]'); if (tb) { gameTab = tb.dataset.tab; render(); }
+  const vw = t.closest('[data-view]'); if (vw) { gamesView = vw.dataset.view; render(); }
+  const gp = t.closest('[data-go]'); if (gp) go('game-' + gp.dataset.go);
+  const at = t.closest('[data-avtab]'); if (at) { avTab = at.dataset.avtab; render(); }
+  const k = t.closest('[data-shop]'); if (k) { e.preventDefault(); shopKind = k.dataset.shop; render(); }
   const b = t.closest('[data-buy]');
   if (b) {
     if (!user) return go('login');
-    const it = Items.byId[b.dataset.buy];
-    modal('Buy ' + it.name, `<p>Buy <b>${esc(it.name)}</b> for <b class="price">${it.price} Stardust</b>? You have ${user.stardust}.</p>
-      <div class="err" id="buyerr"></div><div style="display:flex;gap:8px"><button class="btn green" id="buynow" data-id="${it.id}">Buy Now</button><button class="btn" data-close>Cancel</button></div>`);
+    const it = Items.byId[b.dataset.buy], pic = itemPicture(it, user.avatar);
+    modal(`<h2>Buy Item</h2>${pic ? `<img src="${pic}" alt="" style="width:140px;margin:0 auto">` : ''}
+      <p>Would you like to buy <b>${esc(it.name)}</b> for <b class="dust" style="color:var(--green)">${it.price}</b>?</p>
+      <p class="small muted" style="margin:0">Your balance after: ${user.stardust - it.price}</p><div class="err" id="buyerr"></div>
+      <button class="btn green" id="buynow" data-id="${it.id}" ${user.stardust < it.price ? 'disabled' : ''}>Buy Now</button><button class="btn" data-close>Cancel</button>`);
   }
   if (t.id === 'buynow') {
     try { user = await Api.buy(t.dataset.id); closeModal(); render(); }
@@ -532,24 +764,25 @@ document.addEventListener('click', async e => {
   }
 });
 document.addEventListener('submit', async e => {
-  if (e.target.id === 'search') { e.preventDefault(); query = $('#q').value.trim().toLowerCase(); filter = 'all'; go('games'); return; }
+  if (e.target.id === 'search') { e.preventDefault(); query = $('#q').value.trim().toLowerCase(); go('games'); return; }
   if (e.target.id !== 'auth') return;
   e.preventDefault();
   const kind = e.target.dataset.kind, name = $('#au-name').value.trim(), pw = $('#au-pw').value;
   const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
-  try { user = kind === 'signup' ? await Api.signup(name, pw) : await Api.login(name, pw); draft = null; go(kind === 'signup' ? 'character' : 'home'); }
+  try { user = kind === 'signup' ? await Api.signup(name, pw) : await Api.login(name, pw); draft = null; go(kind === 'signup' ? 'avatar' : 'home'); }
   catch (err) { $('#au-err').textContent = err.message; btn.disabled = false; }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-addEventListener('hashchange', () => { if (location.hash === '#games' && $('#clearq')) query = ''; render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { if (location.hash === '#games' && $('#clearq')) query = ''; if (location.hash.startsWith('#game-')) gameTab = 'about'; render(); scrollTo(0, 0); });
 
 (async () => {
-  // a Nebula server answers /api/health; anywhere else (a preview, a file) the site runs in demo mode
   try { const r = await fetch('/api/health', { cache: 'no-store' }); if (!r.ok) throw 0; await r.json(); Api = ServerApi; }
   catch { Api = DemoApi; $('#demo').hidden = false; }
   try { user = await Api.me(); } catch { user = null; }
   try { stats = await Api.stats(); } catch { stats = {}; }
   render();
+  // live player counts refresh every 20 seconds
+  setInterval(async () => { if (Api.mode !== 'server' || document.hidden) return; try { stats = await Api.stats(); } catch { /* keep old */ } }, 20000);
 })();
 }
 </script>
