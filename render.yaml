@@ -13,9 +13,9 @@ services:
     envVars:
       - key: DATA_DIR
         value: /var/data
-      # set this to your public URL so play links name the right host, e.g. https://nebula-site.onrender.com
+      # the public URL, so play links name the right host
       - key: PUBLIC_URL
-        sync: false
+        value: https://nebula-occx.onrender.com
     disk:
       name: nebula-data
       mountPath: /var/data

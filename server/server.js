@@ -14,7 +14,7 @@ const { DatabaseSync } = require('node:sqlite');
 const ROOT = path.join(__dirname, '..');
 const Physics = require(path.join(ROOT, 'engine/renderer/js/physics.js'));
 const Items = require(path.join(ROOT, 'engine/renderer/js/items.js'));
-const { createRealtime } = require('./realtime.js');
+const { createRealtime, filterChat } = require('./realtime.js');
 
 const PORT = Number(process.env.PORT) || 8080;
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
@@ -33,13 +33,16 @@ for (const id of fs.readdirSync(GAMES_DIR)) {
   const g = JSON.parse(fs.readFileSync(file, 'utf8'));
   const v = Physics.validateGame(g);
   if (!v.ok) { console.warn(`skipping ${id}: ${v.errors.join('; ')}`); continue; }
-  games.set(g.id, {
-    id: g.id, title: g.title, author: g.author, genre: g.genre, blurb: g.blurb, mode: g.mode || 'race', goal: g.goal || null,
+  games.set(g.id, gameMeta(g, { builtIn: true, hasThumb: fs.existsSync(path.join(GAMES_DIR, id, 'thumb.png')) }));
+}
+function gameMeta(g, extra) {
+  return Object.assign({
+    id: g.id, title: g.title, author: g.author, genre: g.genre || 'Obby', blurb: g.blurb || '', mode: g.mode || 'race', goal: g.goal || null,
     difficulty: g.difficulty || 1, version: g.version || 1, minTime: g.minTime || 3, maxPlayers: g.maxPlayers || (g.mode === 'hangout' ? 16 : 1),
     coins: g.parts.filter(p => p.type === 'coin').length, checkpoints: g.parts.filter(p => p.type === 'checkpoint').length,
     parts: g.parts.length, doubleJump: !!(g.physics && g.physics.doubleJump), lowGravity: !!(g.physics && g.physics.gravity < 30),
-    hasThumb: fs.existsSync(path.join(GAMES_DIR, id, 'thumb.png')),
-  });
+    accent: g.theme && g.theme.accent, fog: g.theme && g.theme.fog,
+  }, extra);
 }
 
 const realtime = createRealtime({ games });
@@ -62,6 +65,8 @@ db.exec(`
   CREATE TABLE IF NOT EXISTS rewards (user_id INTEGER NOT NULL, game_id TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, game_id, day));
   CREATE TABLE IF NOT EXISTS plays (game_id TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0);
   CREATE INDEX IF NOT EXISTS results_board ON results (game_id, best);
+  CREATE TABLE IF NOT EXISTS user_games (id TEXT PRIMARY KEY, owner INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    json TEXT NOT NULL, thumb BLOB, version INTEGER NOT NULL DEFAULT 1, created INTEGER NOT NULL, updated INTEGER NOT NULL);
 `);
 const q = sql => db.prepare(sql);
 const SQL = {
@@ -93,6 +98,22 @@ const SQL = {
   plays: q('SELECT game_id, n FROM plays'),
   clears: q('SELECT game_id, SUM(clears) AS n, COUNT(*) AS players FROM results GROUP BY game_id'),
 };
+const UG = {
+  all: q('SELECT g.id, g.json, g.version, g.thumb IS NOT NULL AS hasThumb, u.name AS author FROM user_games g JOIN users u ON u.id = g.owner'),
+  get: q('SELECT * FROM user_games WHERE id = ?'),
+  mine: q('SELECT id, version, updated, json FROM user_games WHERE owner = ? ORDER BY updated DESC'),
+  count: q('SELECT COUNT(*) AS n FROM user_games WHERE owner = ?'),
+  insert: q('INSERT INTO user_games (id, owner, json, thumb, version, created, updated) VALUES (?, ?, ?, ?, 1, ?, ?)'),
+  update: q('UPDATE user_games SET json = ?, thumb = COALESCE(?, thumb), version = version + 1, updated = ? WHERE id = ? AND owner = ?'),
+  remove: q('DELETE FROM user_games WHERE id = ? AND owner = ?'),
+  thumb: q('SELECT thumb FROM user_games WHERE id = ?'),
+  json: q('SELECT json FROM user_games WHERE id = ?'),
+};
+for (const r of UG.all.all()) {
+  try { const g = JSON.parse(r.json); g.version = r.version; games.set(r.id, gameMeta(g, { builtIn: false, ugc: true, author: r.author, hasThumb: !!r.hasThumb })); }
+  catch { console.warn('skipping broken user game', r.id); }
+}
+
 function tx(fn) {
   db.exec('BEGIN IMMEDIATE');
   try { const r = fn(); db.exec('COMMIT'); return r; } catch (e) { db.exec('ROLLBACK'); throw e; }
@@ -172,11 +193,11 @@ function startSession(res, req, user) {
   setSessionCookie(res, req, t, SESSION_DAYS * 86400);
 }
 
-function readJson(req) {
+function readJson(req, limit) {
   return new Promise((resolve, reject) => {
     if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return reject(new ApiError(415, 'Send JSON.'));
     let size = 0; const chunks = [];
-    req.on('data', c => { size += c.length; if (size > 16 * 1024) { reject(new ApiError(413, 'Too big.')); req.destroy(); } else chunks.push(c); });
+    req.on('data', c => { size += c.length; if (size > (limit || 16 * 1024)) { reject(new ApiError(413, 'Too big.')); req.destroy(); } else chunks.push(c); });
     req.on('end', () => { try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { reject(new ApiError(400, 'Bad JSON.')); } });
     req.on('error', reject);
   });
@@ -263,6 +284,62 @@ const routes = {
     return { game: g.id, mode: g.mode, rows: SQL.board.all(g.id).map((r, i) => ({ rank: i + 1, name: r.name, best: r.best, clears: r.clears })) };
   },
 
+  // ---------- Nebula Studio: publish your own games ----------
+  'GET /api/studio/mine': ({ user }) => {
+    if (!user) fail(401, 'Log in to see your games.');
+    return { games: UG.mine.all(user.id).map(r => { const g = JSON.parse(r.json); return { id: r.id, title: g.title, mode: g.mode, version: r.version, updated: r.updated, game: g }; }) };
+  },
+
+  'POST /api/studio/publish': ({ user, body }) => {
+    if (!user) fail(401, 'Log in to publish games.');
+    limit('publish:' + user.id, 12, 60 * 60 * 1000);
+    const g = body.game;
+    if (!g || typeof g !== 'object' || Array.isArray(g)) fail(400, 'Send a game.');
+    const title = String(g.title || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (title.length < 3) fail(400, 'Give your game a title (at least 3 characters).');
+    if (filterChat(title) !== title) fail(400, 'That title is not allowed. Try another one.');
+    const blurb = filterChat(String(g.blurb || '').slice(0, 300));
+    const GENRES = ['Obby', 'Tower', 'Adventure', 'Survival', 'Puzzle Obby', 'Hangout', 'Racing', 'Other'];
+    let id = String(body.id || '');
+    const existing = id ? UG.get.get(id) : null;
+    if (id && (!existing || existing.owner !== user.id)) fail(403, 'You can only update your own games.');
+    if (!existing) {
+      if (UG.count.get(user.id).n >= 20) fail(429, 'You can publish up to 20 games. Unpublish one first.');
+      const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28) || 'game';
+      do { id = `${slug}-${crypto.randomBytes(3).toString('hex')}`; } while (games.has(id) || UG.get.get(id));
+    }
+    const clean = {
+      id, title, author: user.name, genre: GENRES.includes(g.genre) ? g.genre : 'Other', blurb,
+      difficulty: Math.min(3, Math.max(1, Math.round(Number(g.difficulty) || 1))),
+      mode: g.mode, goal: g.goal, maxPlayers: g.mode === 'hangout' ? Math.min(16, Math.max(2, Math.round(Number(g.maxPlayers) || 16))) : undefined,
+      spawn: g.spawn, cameraYaw: Number(g.cameraYaw) || 0, theme: g.theme, music: g.music, physics: g.physics, parts: g.parts,
+      minTime: 1,
+    };
+    if (Array.isArray(clean.parts) && clean.parts.length > 3000) fail(400, 'Games can have up to 3000 parts.');
+    const v = Physics.validateGame(clean);
+    if (!v.ok) fail(422, 'Your game has problems: ' + v.errors.slice(0, 4).join('; '));
+    let thumb = null;
+    if (body.thumb) {
+      const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(String(body.thumb));
+      thumb = m ? Buffer.from(m[1], 'base64') : null;
+      if (!thumb || thumb.length > 600 * 1024 || !thumb.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) fail(400, 'The thumbnail must be a PNG under 600 KB.');
+    }
+    const json = JSON.stringify(clean), t = now();
+    if (existing) UG.update.run(json, thumb, t, id, user.id); else UG.insert.run(id, user.id, json, thumb, t, t);
+    const row = UG.get.get(id);
+    clean.version = row.version;
+    games.set(id, gameMeta(clean, { builtIn: false, ugc: true, author: user.name, hasThumb: row.thumb != null }));
+    return { id, version: row.version, url: '#game-' + id };
+  },
+
+  'POST /api/studio/unpublish': ({ user, body }) => {
+    if (!user) fail(401, 'Log in first.');
+    const id = String(body.id || '');
+    if (UG.remove.run(id, user.id).changes !== 1) fail(404, 'That is not one of your games.');
+    games.delete(id);
+    return { ok: true };
+  },
+
   'GET /api/servers': ({ url }) => {
     const g = games.get(url.searchParams.get('game'));
     if (!g) fail(404, 'No such game.');
@@ -319,7 +396,7 @@ const playRoutes = {
       const before = SQL.result.get(user.id, g.id);
       const done = (SQL.rewardsToday.get(user.id, g.id, day) || { n: 0 }).n;
       let earned = 0;
-      if (done < DAILY_REWARDED_CLEARS) {
+      if (done < DAILY_REWARDED_CLEARS && g.builtIn) { // community games give leaderboard spots, not Stardust
         earned = 20 + Math.max(0, 30 - deaths * 3) + (before ? 0 : 100) + Math.min(coins, 20) * 2;
         SQL.earn.run(earned, user.id);
         SQL.bumpRewards.run(user.id, g.id, day);
@@ -367,7 +444,7 @@ const server = http.createServer(async (req, res) => {
         if (!(key in playRoutes)) {
           if (!sameOrigin(req)) fail(403, 'Cross-site request blocked.');
         } else limit('play:' + ip, 60, 60 * 1000);
-        ctx.body = await readJson(req);
+        ctx.body = await readJson(req, key === 'POST /api/studio/publish' ? 1.5 * 1024 * 1024 : 16 * 1024);
         if (!ctx.body || typeof ctx.body !== 'object' || Array.isArray(ctx.body)) fail(400, 'Bad request.');
       }
       if (!(key in playRoutes)) ctx.user = currentUser(req);
@@ -379,6 +456,17 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
     if (url.pathname === '/healthz') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok'); }
     const m = url.pathname.match(/^\/games\/([a-z0-9-]{1,48})\/(game\.json|thumb\.png)$/);
+    if (m && games.has(m[1]) && !games.get(m[1]).builtIn) {
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      const id = m[1];
+      if (m[2] === 'game.json') {
+        const row = UG.json.get(id), g = JSON.parse(row.json); g.version = games.get(id).version;
+        res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-cache' }); return res.end(JSON.stringify(g));
+      }
+      const row = UG.thumb.get(id);
+      if (!row || !row.thumb) { res.writeHead(404); return res.end(); }
+      res.writeHead(200, { 'content-type': 'image/png', 'cache-control': 'public, max-age=60' }); return res.end(row.thumb);
+    }
     if (m && games.has(m[1])) {
       res.setHeader('Access-Control-Allow-Origin', '*');
       return sendFile(res, path.join(GAMES_DIR, m[1], m[2]), m[2].endsWith('.png') ? 'image/png' : 'application/json', 'public, max-age=300');

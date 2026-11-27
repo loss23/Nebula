@@ -52,12 +52,13 @@ for meta in json.load(open(os.path.join(games_dir, 'index.json'))):
         'hero': data_img(shot, (960, 540), 85),
     })
 
-engine = '\n'.join(open(os.path.join(js, f)).read() for f in ['math.js', 'items.js', 'gfx.js', 'avatar.js'])
+engine = '\n'.join(open(os.path.join(js, f)).read() for f in ['math.js', 'items.js', 'physics.js', 'gfx.js', 'avatar.js'])
 engine = engine.replace('</script', '<\\/script')
 tpl = open(os.path.join(ROOT, 'website', 'src', 'template.html')).read()
 html = (tpl.replace('/*__GAMES__*/[]', json.dumps(catalog))
            .replace('/*__CONFIG__*/{}', json.dumps(CONFIG))
-           .replace('/*__ENGINE__*/', engine))
+           .replace('/*__ENGINE__*/', engine)
+           .replace('/*__STUDIO__*/', open(os.path.join(ROOT, 'website', 'src', 'studio.js')).read()))
 out = os.path.join(ROOT, 'website', 'index.html')
 open(out, 'w').write(html)
 print('wrote', out, round(len(html) / 1024), 'KB')

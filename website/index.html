@@ -186,6 +186,46 @@ table.ref td{padding:8px 12px;border-bottom:1px solid rgba(130,150,255,.08);vert
 #warp{position:fixed;inset:0;z-index:60;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .25s}
 #warp.on{opacity:1}
 .spin{width:46px;height:46px;margin:4px auto}
+/* studio */
+body.studio-on .side,body.studio-on footer{display:none}
+body.studio-on main{max-width:none;padding:0}
+body.studio-on #demo{margin:8px}
+.studio{display:flex;flex-direction:column;height:calc(100vh - 54px)}
+.st-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--edge);background:rgba(10,14,40,.85);flex-wrap:wrap}
+.st-bar .btn{min-height:32px;padding:4px 12px}
+.st-bar input.st-title{width:210px;flex:none;height:32px}
+.st-grow{flex:1}
+.st-sep{width:1px;align-self:stretch;background:var(--edge);margin:0 2px}
+.st-sel{background:rgba(0,0,0,.3);color:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:3px}
+.st-body{flex:1;display:grid;grid-template-columns:200px minmax(0,1fr) 270px;min-height:0}
+.st-left,.st-right{overflow-y:auto;padding:10px;background:rgba(10,14,40,.7);border-right:1px solid var(--edge)}
+.st-right{border-right:0;border-left:1px solid var(--edge)}
+.st-left h3,.st-right h3{font-size:14px;margin-bottom:6px}
+.st-palette{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.st-pal{display:flex;align-items:center;gap:6px;border:1px solid var(--edge);background:rgba(255,255,255,.04);border-radius:6px;padding:5px 6px;font-size:12px;font-weight:600;cursor:pointer;text-align:left}
+.st-pal:hover{border-color:var(--cyan)}
+.st-pal i,.st-row i{width:12px;height:12px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.st-explorer{display:flex;flex-direction:column;gap:1px;max-height:46vh;overflow-y:auto}
+.st-row{display:flex;align-items:center;gap:6px;border:0;background:none;padding:4px 6px;border-radius:5px;font-size:13px;cursor:pointer;text-align:left}
+.st-row:hover{background:rgba(124,92,255,.15)}.st-row.on{background:rgba(79,209,255,.22)}
+.st-view{position:relative;min-width:0;background:#000}
+.st-view canvas{position:absolute;inset:0;width:100%;height:100%;outline:none}
+.st-help{position:absolute;left:8px;bottom:8px;padding:4px 8px;border-radius:6px;background:rgba(0,0,0,.5);pointer-events:none}
+.st-test{position:absolute;inset:0;pointer-events:none}
+.st-testbar{pointer-events:auto;position:absolute;left:8px;right:8px;top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(0,0,0,.55)}
+.st-banner{position:absolute;left:0;right:0;top:30%;text-align:center;font:800 38px 'Segoe UI',Arial,sans-serif;text-shadow:0 2px 8px #000}
+.studio.testing .st-left,.studio.testing .st-right,.studio.testing .st-help{display:none}
+.studio.testing .st-body{grid-template-columns:minmax(0,1fr)}
+.st-f{display:block;margin:6px 0;font-size:13px}
+.st-f>span{display:block;color:var(--muted);margin-bottom:2px}
+.st-f input:not([type=checkbox]),.st-f select,.st-f textarea{width:100%;background:rgba(0,0,0,.3);color:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:5px 6px;font:13px 'Source Sans Pro','Segoe UI',Arial,sans-serif}
+.st-check{display:flex;align-items:center;gap:6px}.st-check>span{display:inline;margin:0;color:var(--ink)}
+.st-v{display:grid;grid-template-columns:70px repeat(3,minmax(0,1fr));gap:4px;align-items:center;margin:6px 0;font-size:13px}
+.st-v span{color:var(--muted)}
+.st-v input{width:100%;background:rgba(0,0,0,.3);color:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:4px;font:13px Consolas,monospace}
+.st-v input[type=color]{height:28px;padding:1px}
+.st-colors{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}
+@media (max-width:900px){.st-body{grid-template-columns:minmax(0,1fr)}.st-left,.st-right{max-height:34vh}.studio{height:auto}.st-view{height:60vh}}
 footer{padding:16px 20px;color:var(--muted);font-size:13px;border-top:1px solid var(--edge);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(5,8,26,.7)}
 @media (prefers-reduced-motion:reduce){.btn.play::after,.live::before{animation:none}.tilt{transition:none}}
 @media (max-width:1050px){.land{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.land .hero-stage{display:none}}
@@ -366,6 +406,356 @@ footer{padding:16px 20px;color:var(--muted);font-size:13px;border-top:1px solid 
   const api = { PALETTE, ITEMS, byId, DEFAULT_AVATAR, FREE, sanitizeAvatar };
   root.NB = root.NB || {};
   root.NB.Items = api;
+  if (typeof module !== 'undefined') module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// Nebula physics: a deterministic box world with an AABB character.
+// Pure logic (no DOM), so it runs in the app, on the server (validation) and in Node tests.
+//
+// Part types
+//   block, checkpoint, finish, bounce, conveyor, vanish, mover, button, boost  - solid
+//   kill, spinner                                                              - hazards
+//   coin, teleport, zone                                                       - triggers (no collision)
+//   deco                                                                       - scenery
+// Any part may also have: to + period (it moves back and forth), tag + hidden (switched by buttons).
+// Game modes: race (touch the finish), collect (pick up `goal` coins), survive (last `goal` seconds in a row),
+// hangout (no goal: an online social space).
+// Parts may set material: plastic (default), studs, neon, grass, wood, slate, sand.
+(function (root) {
+  const SOLID = { block: 1, bounce: 1, checkpoint: 1, finish: 1, mover: 1, vanish: 1, conveyor: 1, button: 1, boost: 1 };
+  const TYPES = ['block', 'checkpoint', 'finish', 'bounce', 'conveyor', 'vanish', 'mover', 'button', 'boost',
+    'kill', 'spinner', 'coin', 'teleport', 'zone', 'deco'];
+  const MODES = ['race', 'collect', 'survive', 'hangout'];
+  const MATERIALS = ['plastic', 'studs', 'neon', 'grass', 'wood', 'slate', 'sand'];
+  const PLAYER = { w: 1.0, h: 2.0 }; // collision box: 1 x 2 x 1, feet at pos.y
+
+  const DEFAULTS = {
+    gravity: 42, jumpVelocity: 15, moveSpeed: 12, groundAccel: 90, airAccel: 45,
+    doubleJump: false, coyoteTime: 0.1, jumpBuffer: 0.12, killY: -30, bouncePower: 26,
+  };
+  const PHYS_LIMITS = {
+    gravity: [5, 120], jumpVelocity: [4, 40], moveSpeed: [4, 40], groundAccel: [10, 300], airAccel: [5, 300],
+    coyoteTime: [0, 0.3], jumpBuffer: [0, 0.3], killY: [-500, 0], bouncePower: [5, 80],
+  };
+
+  // ---------- validation (untrusted game packages) ----------
+  const isNum = v => typeof v === 'number' && Number.isFinite(v);
+  const vec = (v, lim) => Array.isArray(v) && v.length === 3 && v.every(n => isNum(n) && Math.abs(n) <= lim);
+  const HEX = /^#[0-9a-fA-F]{6}$/;
+  const ID = /^[a-z0-9-]{1,48}$/;
+  const TAG = /^[A-Za-z0-9_-]{1,32}$/;
+
+  function validateGame(g) {
+    const errors = [];
+    const bad = m => { if (errors.length < 20) errors.push(m); };
+    if (!g || typeof g !== 'object') return { ok: false, errors: ['not an object'] };
+    if (!ID.test(g.id || '')) bad('id must be lowercase letters, digits and dashes');
+    if (typeof g.title !== 'string' || !g.title.trim() || g.title.length > 60) bad('title is required (max 60 chars)');
+    if (!vec(g.spawn, 10000)) bad('spawn must be [x, y, z]');
+    if (g.mode != null && !MODES.includes(g.mode)) bad('mode must be one of ' + MODES.join(', '));
+    if (g.goal != null && !(isNum(g.goal) && g.goal > 0 && g.goal <= 10000)) bad('goal must be a positive number');
+    if (!Array.isArray(g.parts) || g.parts.length < 1 || g.parts.length > 5000) { bad('parts must be a list of 1 to 5000 parts'); return { ok: false, errors }; }
+    if (g.physics != null) {
+      if (typeof g.physics !== 'object') bad('physics must be an object');
+      else for (const [k, v] of Object.entries(g.physics)) {
+        if (k === 'doubleJump') { if (typeof v !== 'boolean') bad('physics.doubleJump must be true or false'); continue; }
+        const lim = PHYS_LIMITS[k];
+        if (!lim) bad('unknown physics setting ' + k);
+        else if (!isNum(v) || v < lim[0] || v > lim[1]) bad(`physics.${k} must be between ${lim[0]} and ${lim[1]}`);
+      }
+    }
+    if (g.theme != null && g.theme.material != null && !MATERIALS.includes(g.theme.material)) bad('theme.material must be one of ' + MATERIALS.join(', '));
+    if (g.maxPlayers != null && !(Number.isInteger(g.maxPlayers) && g.maxPlayers >= 1 && g.maxPlayers <= 30)) bad('maxPlayers must be 1 to 30');
+    if (g.theme != null) for (const k of ['sky', 'fog', 'star', 'block', 'accent']) if (g.theme[k] != null && !HEX.test(g.theme[k])) bad(`theme.${k} must be a #rrggbb colour`);
+    g.parts.forEach((p, i) => {
+      if (errors.length >= 20) return;
+      const at = `part ${i}`;
+      if (!p || typeof p !== 'object') return bad(at + ' is not an object');
+      if (p.type != null && !TYPES.includes(p.type)) bad(`${at}: unknown type "${String(p.type).slice(0, 20)}"`);
+      if (!vec(p.pos, 10000)) bad(at + ': pos must be [x, y, z]');
+      if (!vec(p.size, 1000) || p.size.some(n => n <= 0)) bad(at + ': size must be 3 positive numbers');
+      if (p.to != null && !vec(p.to, 10000)) bad(at + ': to must be [x, y, z]');
+      if (p.target != null && !vec(p.target, 10000)) bad(at + ': target must be [x, y, z]');
+      if (p.push != null && !vec(p.push, 50)) bad(at + ': push must be [x, y, z]');
+      if (p.color != null && !HEX.test(p.color)) bad(at + ': color must be #rrggbb');
+      if (p.material != null && !MATERIALS.includes(p.material)) bad(at + ': material must be one of ' + MATERIALS.join(', '));
+      for (const k of ['period', 'speed', 'phase', 'power', 'index', 'gravity', 'boost'])
+        if (p[k] != null && (!isNum(p[k]) || Math.abs(p[k]) > 1000)) bad(`${at}: ${k} must be a number`);
+      if (p.period != null && p.period < 0.2) bad(at + ': period must be at least 0.2');
+      if (p.tag != null && !TAG.test(p.tag)) bad(at + ': tag must be letters, digits, - or _');
+      if (p.targets != null && !(Array.isArray(p.targets) && p.targets.length <= 16 && p.targets.every(t => TAG.test(t)))) bad(at + ': targets must be a list of tags');
+      if (p.action != null && !['toggle', 'show', 'hide'].includes(p.action)) bad(at + ': action must be toggle, show or hide');
+      if (p.type === 'teleport' && !p.target) bad(at + ': a teleport needs a target');
+    });
+    if ((g.mode || 'race') === 'race' && !g.parts.some(p => p && p.type === 'finish')) bad('race mode needs a finish part');
+    if (g.mode === 'collect' && !g.parts.some(p => p && p.type === 'coin')) bad('collect mode needs coins');
+    if (g.mode === 'survive' && !isNum(g.goal)) bad('survive mode needs a goal in seconds');
+    return { ok: errors.length === 0, errors };
+  }
+
+  // ---------- world ----------
+  function makeWorld(game) {
+    const phys = Object.assign({}, DEFAULTS, game.physics || {});
+    const parts = game.parts.map((p, i) => ({
+      i, type: p.type || 'block',
+      base: p.pos.slice(), pos: p.pos.slice(), size: p.size.slice(),
+      color: p.color, material: p.material, to: p.to, period: p.period || 4, phase: p.phase || 0,
+      push: p.push || [0, 0, 0], power: p.power, speed: p.speed != null ? p.speed : 1.5,
+      index: p.index, target: p.target, gravity: p.gravity, boost: p.boost,
+      tag: p.tag, targets: p.targets || [], action: p.action || 'toggle',
+      delta: [0, 0, 0], active: !p.hidden, timer: 0, angle: 0, taken: false, lit: 0,
+    }));
+    const checkpoints = parts.filter(p => p.type === 'checkpoint').sort((a, b) => a.index - b.index);
+    const coins = parts.filter(p => p.type === 'coin').length;
+    const mode = MODES.includes(game.mode) ? game.mode : 'race';
+    const world = {
+      phys, parts, checkpoints, mode, time: 0,
+      goal: mode === 'collect' ? Math.min(game.goal || coins, coins) : mode === 'survive' ? game.goal : 0,
+      coinsTotal: coins, coins: 0, streak: 0,
+      player: null, spawnPoint: game.spawn.slice(), checkpoint: -1, respawn: null,
+      deaths: 0, finished: false, finishTime: 0,
+    };
+    world.player = newPlayer(world.spawnPoint, phys);
+    return world;
+  }
+
+  function newPlayer(at, phys) {
+    return {
+      pos: at.slice(), vel: [0, 0, 0], grounded: false, ground: null,
+      coyote: 0, buffer: 0, jumpsLeft: phys.doubleJump ? 1 : 0, jumping: false,
+      facing: 0, freeze: 0, boost: 0, tpCool: 0,
+    };
+  }
+
+  const minOf = p => [p.pos[0] - p.size[0] / 2, p.pos[1] - p.size[1] / 2, p.pos[2] - p.size[2] / 2];
+  const maxOf = p => [p.pos[0] + p.size[0] / 2, p.pos[1] + p.size[1] / 2, p.pos[2] + p.size[2] / 2];
+  const pMin = pl => [pl.pos[0] - PLAYER.w / 2, pl.pos[1], pl.pos[2] - PLAYER.w / 2];
+  const pMax = pl => [pl.pos[0] + PLAYER.w / 2, pl.pos[1] + PLAYER.h, pl.pos[2] + PLAYER.w / 2];
+
+  function overlaps(aMin, aMax, bMin, bMax, eps) {
+    return aMin[0] < bMax[0] - eps && aMax[0] > bMin[0] + eps &&
+           aMin[1] < bMax[1] - eps && aMax[1] > bMin[1] + eps &&
+           aMin[2] < bMax[2] - eps && aMax[2] > bMin[2] + eps;
+  }
+
+  function updateParts(world, dt) {
+    const t = world.time;
+    for (const p of world.parts) {
+      p.delta[0] = p.delta[1] = p.delta[2] = 0;
+      if (p.to) { // any part can travel back and forth
+        const k = 0.5 - 0.5 * Math.cos((2 * Math.PI * (t + p.phase)) / p.period);
+        for (let a = 0; a < 3; a++) {
+          const n = p.base[a] + (p.to[a] - p.base[a]) * k;
+          p.delta[a] = n - p.pos[a];
+          p.pos[a] = n;
+        }
+      }
+      if (p.type === 'spinner' || p.type === 'coin') p.angle = (t + p.phase) * (p.type === 'coin' ? 2.5 : p.speed);
+      if (p.type === 'vanish' && p.timer > 0) { // stood on: 0.6 s warning, then gone for 2.4 s
+        p.timer -= dt;
+        if (p.active && p.timer <= 2.4) p.active = false;
+        if (p.timer <= 0) { p.timer = 0; p.active = true; }
+      }
+      if (p.lit > 0) p.lit -= dt;
+    }
+  }
+
+  function setTagged(world, tags, action) {
+    for (const p of world.parts) {
+      if (!p.tag || !tags.includes(p.tag)) continue;
+      p.active = action === 'show' ? true : action === 'hide' ? false : !p.active;
+    }
+  }
+
+  function die(world, events) {
+    const pl = world.player;
+    world.deaths++;
+    world.streak = 0;
+    const at = world.checkpoint >= 0 && world.respawn ? world.respawn : world.spawnPoint;
+    const fresh = newPlayer(at, world.phys);
+    fresh.facing = pl.facing;
+    fresh.freeze = 1.1; // time for the brick-break effect before you respawn
+    world.player = fresh;
+    events.push('death');
+  }
+
+  function win(world, events) {
+    world.finished = true; world.finishTime = world.time;
+    events.push('finish');
+  }
+
+  // input: { x, z } desired world-space move direction (length <= 1), jump (pressed this step), jumpHeld
+  function step(world, dt, input) {
+    const events = [];
+    const ph = world.phys;
+    world.time += dt;
+    updateParts(world, dt);
+    if (world.finished) return events;
+    const pl = world.player;
+    if (pl.freeze > 0) { pl.freeze -= dt; return events; }
+    pl.tpCool = Math.max(0, pl.tpCool - dt);
+    pl.boost = Math.max(0, pl.boost - dt);
+
+    // gravity zones (strongest effect wins if zones overlap)
+    let gScale = 1;
+    {
+      const aMin = pMin(pl), aMax = pMax(pl);
+      for (const p of world.parts) {
+        if (p.type === 'zone' && p.active && overlaps(aMin, aMax, minOf(p), maxOf(p), 0)) gScale = p.gravity != null ? p.gravity : 0.4;
+      }
+    }
+
+    // ride moving platforms and conveyors
+    if (pl.grounded && pl.ground) {
+      const g = pl.ground;
+      for (let a = 0; a < 3; a++) pl.pos[a] += g.delta[a] + g.push[a] * dt;
+    }
+
+    // horizontal control
+    const speed = ph.moveSpeed * (pl.boost > 0 ? 1.7 : 1);
+    const accel = pl.grounded ? ph.groundAccel : ph.airAccel;
+    const tx = input.x * speed, tz = input.z * speed;
+    const dx = tx - pl.vel[0], dz = tz - pl.vel[2];
+    const dl = Math.hypot(dx, dz), maxd = accel * dt * (pl.boost > 0 ? 1.5 : 1);
+    if (dl > maxd) { pl.vel[0] += (dx / dl) * maxd; pl.vel[2] += (dz / dl) * maxd; }
+    else { pl.vel[0] = tx; pl.vel[2] = tz; }
+    if (Math.hypot(input.x, input.z) > 0.1) pl.facing = Math.atan2(input.x, input.z);
+
+    // jumping: coyote time + input buffer + optional double jump
+    pl.buffer = input.jump ? ph.jumpBuffer : Math.max(0, pl.buffer - dt);
+    pl.coyote = pl.grounded ? ph.coyoteTime : Math.max(0, pl.coyote - dt);
+    if (pl.buffer > 0 && pl.coyote > 0) {
+      pl.vel[1] = ph.jumpVelocity; pl.buffer = 0; pl.coyote = 0; pl.grounded = false; pl.ground = null;
+      pl.jumping = true; events.push('jump');
+    } else if (input.jump && !pl.grounded && pl.jumpsLeft > 0) {
+      pl.vel[1] = ph.jumpVelocity * 0.92; pl.buffer = 0; pl.jumpsLeft--; pl.jumping = true;
+      events.push('doublejump');
+    }
+
+    // gravity: releasing jump early cuts the arc short, falling is a bit heavier
+    let g = ph.gravity * gScale;
+    if (pl.vel[1] > 0 && pl.jumping && !input.jumpHeld) g *= 2.4;
+    else if (pl.vel[1] < 0) g *= 1.2;
+    pl.vel[1] = Math.max(pl.vel[1] - g * dt, -60);
+
+    const solids = world.parts.filter(p => SOLID[p.type] && p.active);
+
+    // move + resolve one axis at a time: x, z, then y
+    for (const axis of [0, 2]) {
+      pl.pos[axis] += pl.vel[axis] * dt;
+      for (const s of solids) {
+        const sMin = minOf(s), sMax = maxOf(s), aMin = pMin(pl), aMax = pMax(pl);
+        if (!overlaps(aMin, aMax, sMin, sMax, 1e-4)) continue;
+        const rise = sMax[1] - pl.pos[1];
+        if (pl.grounded && rise > 0 && rise <= 0.45) { pl.pos[1] = sMax[1]; continue; } // step up small ledges
+        if (pl.pos[axis] < s.pos[axis]) pl.pos[axis] = sMin[axis] - PLAYER.w / 2;
+        else pl.pos[axis] = sMax[axis] + PLAYER.w / 2;
+        pl.vel[axis] = 0;
+      }
+    }
+
+    const prevY = pl.pos[1]; // after horizontal moves, so a step-up counts as standing on the ledge
+    pl.pos[1] += pl.vel[1] * dt;
+    const wasGrounded = pl.grounded, wasGround = pl.ground;
+    pl.grounded = false; pl.ground = null;
+    for (const s of solids) {
+      const sMin = minOf(s), sMax = maxOf(s), aMin = pMin(pl), aMax = pMax(pl);
+      if (!overlaps(aMin, aMax, sMin, sMax, 1e-4)) continue;
+      if (pl.vel[1] <= 0 && prevY >= sMax[1] - 0.25 - Math.max(0, -s.delta[1])) {
+        pl.pos[1] = sMax[1]; pl.vel[1] = 0; pl.grounded = true; pl.ground = s;
+      } else if (pl.vel[1] > 0) {
+        pl.pos[1] = sMin[1] - PLAYER.h; pl.vel[1] = 0;
+      }
+    }
+    // standing on a platform that moved down this step: stay glued to it
+    if (!pl.grounded && wasGrounded && pl.vel[1] <= 0) {
+      for (const s of solids) {
+        const sMin = minOf(s), sMax = maxOf(s), aMin = pMin(pl), aMax = pMax(pl);
+        if (aMax[0] > sMin[0] && aMin[0] < sMax[0] && aMax[2] > sMin[2] && aMin[2] < sMax[2] &&
+            pl.pos[1] - sMax[1] >= 0 && pl.pos[1] - sMax[1] < 0.3) {
+          pl.pos[1] = sMax[1]; pl.vel[1] = 0; pl.grounded = true; pl.ground = s; break;
+        }
+      }
+    }
+
+    if (pl.grounded) {
+      pl.jumping = false;
+      pl.jumpsLeft = ph.doubleJump ? 1 : 0;
+      const s = pl.ground, fresh = !wasGrounded || wasGround !== s;
+      if (!wasGrounded) events.push('land');
+      if (s.type === 'bounce') {
+        pl.vel[1] = s.power || ph.bouncePower; pl.grounded = false; pl.ground = null; pl.jumping = false;
+        events.push('bounce');
+      } else if (s.type === 'checkpoint' && s.index > world.checkpoint) {
+        world.checkpoint = s.index;
+        world.respawn = [s.pos[0], s.pos[1] + s.size[1] / 2, s.pos[2]];
+        events.push('checkpoint');
+      } else if (s.type === 'finish' && world.mode === 'race') {
+        win(world, events);
+      } else if (s.type === 'vanish' && s.timer === 0) {
+        s.timer = 3.0;
+      } else if (s.type === 'boost') {
+        if (pl.boost <= 0) events.push('boost');
+        pl.boost = s.boost || 1.6;
+      } else if (s.type === 'button' && fresh) {
+        setTagged(world, s.targets, s.action);
+        s.lit = 0.6;
+        events.push('button');
+      }
+    }
+
+    // triggers + hazards
+    if (pl.pos[1] < ph.killY) { die(world, events); return events; }
+    const aMin = pMin(pl), aMax = pMax(pl);
+    for (const p of world.parts) {
+      if (!p.active) continue;
+      if (p.type === 'kill' && overlaps(aMin, aMax, minOf(p), maxOf(p), -0.02)) { die(world, events); return events; }
+      if (p.type === 'spinner' && spinnerHits(p, pl)) { die(world, events); return events; }
+      if (p.type === 'coin' && !p.taken && overlaps(aMin, aMax, minOf(p), maxOf(p), -0.15)) {
+        p.taken = true; p.active = false; world.coins++;
+        events.push('coin');
+        if (world.mode === 'collect' && world.coins >= world.goal) { win(world, events); return events; }
+      }
+      if (p.type === 'teleport' && p.target && pl.tpCool <= 0 && overlaps(aMin, aMax, minOf(p), maxOf(p), 0)) {
+        pl.pos = p.target.slice(); pl.vel = [0, 0, 0]; pl.grounded = false; pl.ground = null; pl.tpCool = 0.6;
+        events.push('teleport');
+        break;
+      }
+    }
+    if (world.mode === 'survive') {
+      world.streak += dt;
+      if (world.streak >= world.goal) win(world, events);
+    }
+    return events;
+  }
+
+  // A spinner is a bar rotating around its centre's Y axis; test the player in the bar's local frame.
+  function spinnerHits(p, pl) {
+    const dx = pl.pos[0] - p.pos[0], dz = pl.pos[2] - p.pos[2];
+    const c = Math.cos(-p.angle), s = Math.sin(-p.angle);
+    const lx = dx * c + dz * s, lz = -dx * s + dz * c;
+    const r = PLAYER.w / 2 - 0.1;
+    return Math.abs(lx) < p.size[0] / 2 + r && Math.abs(lz) < p.size[2] / 2 + r &&
+           pl.pos[1] < p.pos[1] + p.size[1] / 2 && pl.pos[1] + PLAYER.h > p.pos[1] - p.size[1] / 2;
+  }
+
+  // Highest solid surface under (x, z) below height y — used for the blob shadow.
+  function groundBelow(world, x, z, y) {
+    let best = -Infinity;
+    for (const p of world.parts) {
+      if (!SOLID[p.type] || !p.active) continue;
+      const sMin = minOf(p), sMax = maxOf(p);
+      if (x > sMin[0] && x < sMax[0] && z > sMin[2] && z < sMax[2] && sMax[1] <= y + 0.01 && sMax[1] > best) best = sMax[1];
+    }
+    return best;
+  }
+
+  // reset button: break the character and respawn at the last checkpoint
+  function reset(world) { const ev = []; if (!world.finished && world.player.freeze <= 0) die(world, ev); return ev; }
+
+  const api = { makeWorld, step, groundBelow, validateGame, reset, MATERIALS, PLAYER, DEFAULTS, SOLID, TYPES, MODES };
+  root.NB = root.NB || {};
+  root.NB.Physics = api;
   if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -1077,6 +1467,7 @@ function gamesPage() {
       <p class="muted small" style="margin-top:8px">Every planet is a world. Bigger planets get more visits; green ones are live hangouts. Click one to visit it.</p>` : `
     ${row('Most Visited', GAMES.slice().sort(byPlays))}
     ${row('Hangouts', GAMES.filter(g => g.mode === 'hangout'))}
+    ${row('Made by Players', GAMES.filter(g => g.ugc))}
     ${row('Obbies', GAMES.filter(g => g.genre.includes('Obby')))}
     ${row('Challenges', GAMES.filter(g => g.mode === 'collect' || g.mode === 'survive' || g.genre === 'Tower'))}`}`;
 }
@@ -1139,7 +1530,7 @@ function gamePage(g) {
   return `<div class="gp">
     <img class="shot" src="${g.hero}" alt="${esc(g.title)} screenshot">
     <div class="card info">
-      <div><h1 style="font-size:28px">${esc(g.title)}</h1><div class="muted">By <b>${esc(g.author)}</b></div></div>
+      <div><h1 style="font-size:28px">${esc(g.title)}</h1><div class="muted">By <b>${esc(g.author)}</b>${g.ugc ? ' · <span class="mode">Community</span>' : ''}</div></div>
       <button class="btn green play" data-play="${esc(g.id)}" aria-label="Play ${esc(g.title)}"></button>
       <div class="statrow">
         <div><b>${g.mode === 'hangout' ? (st.playing || 0) : (st.plays || 0)}</b><span>${g.mode === 'hangout' ? 'Playing' : 'Visits'}</span></div>
@@ -1150,7 +1541,8 @@ function gamePage(g) {
     </div></div>
     <div class="tabs" role="tablist">${tabs.map(([k, n]) => `<button class="tab" role="tab" data-tab="${k}" aria-selected="${k === gameTab}">${n}</button>`).join('')}</div>
     <div class="panel" id="panel">${gameTab === 'about' ? `
-      <h3>Description</h3><p style="max-width:70ch">${esc(g.blurb)}</p>
+      <h3>Description</h3><p style="max-width:70ch">${esc(g.blurb || 'No description yet.')}</p>
+      ${g.ugc ? '<p class="small muted">Made in Nebula Studio by a player. Community games count for leaderboards but do not pay Stardust.</p>' : ''}
       <table class="lb" style="max-width:520px"><tr><td>Mode</td><td class="num"><span class="mode ${g.mode}">${MODE[g.mode]}</span></td></tr>
         <tr><td>Goal</td><td class="num">${g.mode === 'collect' ? `${g.goal} coins` : g.mode === 'survive' ? `${g.goal} seconds` : g.mode === 'hangout' ? 'Chat and explore' : 'Reach the finish'}</td></tr>
         <tr><td>Difficulty</td><td class="num">${'★'.repeat(g.difficulty)}${'☆'.repeat(3 - g.difficulty)}</td></tr>
@@ -1231,16 +1623,6 @@ function authForm(kind) {
 }
 const authPage = kind => `<div class="card" style="max-width:400px;margin:30px auto;padding:24px"><h1 style="font-size:26px;text-align:center">${kind === 'signup' ? 'Sign up and start having fun!' : 'Log in to Nebula'}</h1>${authForm(kind)}</div>`;
 
-function createPage() {
-  const types = [['block', 'Solid platform.'], ['checkpoint', 'Respawn point (index 0, 1, 2 ...).'], ['finish', 'Touch to win a race.'], ['kill', 'Lava and lasers.'],
-    ['spinner', 'Spinning deadly bar (speed).'], ['mover', 'Rides between pos and to (period).'], ['bounce', 'Launch pad (power).'], ['vanish', 'Disappears after you step on it.'],
-    ['conveyor', 'Pushes players (push).'], ['boost', 'Speed pad.'], ['coin', 'Collectible; collect mode counts them.'], ['teleport', 'Sends you to target.'],
-    ['zone', 'Changes gravity inside it (gravity).'], ['button', 'Shows, hides or toggles tagged parts (targets, action).'], ['deco', 'Scenery, no collision.']];
-  return `<h1>Create</h1><p class="muted" style="max-width:70ch;margin-top:6px">A Nebula game is one <code>game.json</code>: parts, a theme, physics and a mode (<b>race</b>, <b>collect</b>, <b>survive</b> or <b>hangout</b>). Put it in the server's <code>engine/games/&lt;id&gt;/</code> folder and it appears on this site; Nebula Player downloads it when someone presses Play.</p>
-    <section class="sec"><h2 style="margin-bottom:10px">Parts</h2><table class="ref"><tr><th>Type</th><th>What it does</th></tr>${types.map(([t, d]) => `<tr><td><code>${t}</code></td><td>${esc(d)}</td></tr>`).join('')}</table>
-    <p class="small muted" style="margin-top:10px">Any part can set a <code>material</code> (plastic, studs, neon, grass, wood, slate, sand), move (<code>to</code> + <code>period</code>), or carry a <code>tag</code> and start <code>hidden</code> so a button can switch it.</p></section>`;
-}
-
 function downloadPage() {
   return `<div class="card" style="padding:28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center">
     <div><h1>Download Nebula Player</h1><p style="margin-top:10px">Nebula Player runs the games. Install it once; after that, every <b>Play</b> button on this site opens your game in it, already logged in.</p>
@@ -1248,6 +1630,621 @@ function downloadPage() {
       <p class="small muted" style="margin-top:12px">Windows may say the app is unrecognized until the installer is signed: choose <b>More info</b>, then <b>Run anyway</b>.</p></div>
     <ol style="margin:0;padding-left:20px;line-height:1.8"><li>Download and run the installer.</li><li>Come back here and <a href="#login">log in</a>.</li><li>Pick a game and press <b>Play</b>.</li><li>Allow your browser to open Nebula Player.</li></ol></div>`;
 }
+
+// ---------------- Nebula Studio: a 3D game editor running on the Nebula engine ----------------
+const P = NB.Physics, SM = NB.M, H = NB.M.hex;
+const STUDIO_COLORS = { block: '#a3a2a5', kill: '#ff3b2f', bounce: '#f5cd30', checkpoint: '#4b974b', finish: '#f5cd30', mover: '#0d69ac', vanish: '#da8541',
+  conveyor: '#635f62', spinner: '#c4281c', deco: '#7c8a8e', coin: '#f5cd30', boost: '#a4bd47', teleport: '#55e6ff', zone: '#9fc3e9', button: '#c4281c' };
+const PART_INFO = {
+  block: ['Block', 'A solid brick.'], checkpoint: ['Checkpoint', 'Respawn here after touching it.'], finish: ['Finish', 'Touch it to win a race.'],
+  kill: ['Lava', 'Touching it resets you.'], spinner: ['Spinner', 'A spinning deadly bar.'], mover: ['Mover', 'Slides back and forth and carries players.'],
+  bounce: ['Bounce Pad', 'Launches players up.'], vanish: ['Vanishing', 'Disappears after you step on it.'], conveyor: ['Conveyor', 'Pushes anyone on it.'],
+  boost: ['Speed Pad', 'Makes you run faster for a moment.'], coin: ['Coin', 'Collectible.'], teleport: ['Teleporter', 'Sends players to its target.'],
+  zone: ['Gravity Zone', 'Low gravity inside.'], button: ['Button', 'Shows, hides or toggles parts with a tag.'], deco: ['Decoration', 'Scenery, no collision.'],
+};
+const DEFAULTS = {
+  block: { size: [4, 1, 4] }, checkpoint: { size: [6, 1, 6] }, finish: { size: [8, 1, 8] }, kill: { size: [4, 0.6, 4] },
+  spinner: { size: [8, 0.7, 0.7], speed: 1.5, lift: 0.9 }, mover: { size: [4, 1, 4], period: 4 }, bounce: { size: [4, 0.4, 4], power: 26 },
+  vanish: { size: [3, 1, 3] }, conveyor: { size: [4, 1, 10], push: [0, 0, -4] }, boost: { size: [4, 0.3, 4] }, coin: { size: [0.9, 0.9, 0.9], lift: 1 },
+  teleport: { size: [2.4, 0.2, 2.4] }, zone: { size: [6, 10, 6], gravity: 0.3 }, button: { size: [2, 0.3, 2], targets: ['door'], action: 'toggle' }, deco: { size: [2, 2, 2] },
+};
+const THEMES = {
+  Day: { sky: '#2f7bd6', fog: '#cfe4f7', block: '#a3a2a5', accent: '#00a2ff', fogNear: 90, fogFar: 300, sun: [0.45, 1, 0.35], clouds: true },
+  Sunset: { sky: '#3b6fc4', fog: '#f4b26b', block: '#da8541', accent: '#f5cd30', fogNear: 70, fogFar: 240, sun: [0.8, 0.45, 0.2], sunColor: '#ffd9a0', clouds: true },
+  Night: { sky: '#070a18', fog: '#252c48', star: '#ffffff', block: '#a3a2a5', accent: '#a4bd47', fogNear: 70, fogFar: 230, sun: [-0.4, 0.8, 0.5], night: true },
+  Space: { sky: '#0e0820', fog: '#35194f', star: '#9fe8ff', block: '#0d69ac', accent: '#ff66cc', fogNear: 45, fogFar: 160, sun: [0.3, 1, 0.6], night: true },
+  Lava: { sky: '#3a1a40', fog: '#d8573a', star: '#ffd0a0', block: '#635f62', accent: '#f5cd30', fogNear: 45, fogFar: 170, sun: [0.2, 0.7, -0.4], sunColor: '#ffb27a', night: true },
+};
+const TEMPLATES = {
+  baseplate: { name: 'Baseplate', blurb: 'A green baseplate and a spawn point. Build anything.', make: () => ({
+    title: 'My Place', genre: 'Hangout', mode: 'hangout', maxPlayers: 16, spawn: [0, 0, 0], theme: Object.assign({}, THEMES.Day),
+    physics: {}, parts: [{ type: 'block', pos: [0, -0.5, 0], size: [128, 1, 128], color: '#4b974b', material: 'grass' }] }) },
+  obby: { name: 'Obby Starter', blurb: 'A short course with a checkpoint and a finish line.', make: () => ({
+    title: 'My Obby', genre: 'Obby', mode: 'race', spawn: [0, 0, 0], theme: Object.assign({}, THEMES.Day), physics: {}, parts: [
+      { type: 'block', pos: [0, -0.5, 0], size: [10, 1, 10] }, { type: 'block', pos: [0, 0.5, -10], size: [4, 1, 4] },
+      { type: 'block', pos: [3, 1.5, -17], size: [4, 1, 4] }, { type: 'checkpoint', pos: [0, 1.5, -25], size: [6, 1, 6], index: 0 },
+      { type: 'kill', pos: [0, -2, -33], size: [12, 0.6, 8] }, { type: 'block', pos: [-3, 1.5, -31], size: [2.5, 1, 2.5] }, { type: 'block', pos: [2, 1.5, -35], size: [2.5, 1, 2.5] },
+      { type: 'finish', pos: [0, 1.5, -43], size: [8, 1, 8] }] }) },
+  coins: { name: 'Coin Hunt', blurb: 'Collect mode: hide coins around a small island.', make: () => ({
+    title: 'Coin Hunt', genre: 'Adventure', mode: 'collect', goal: 5, spawn: [0, 0, 0], theme: Object.assign({}, THEMES.Sunset), physics: {}, parts: [
+      { type: 'block', pos: [0, -0.5, 0], size: [40, 1, 40], color: '#d7c59a', material: 'sand' },
+      { type: 'block', pos: [10, 2, -8], size: [6, 4, 6], material: 'slate' }, { type: 'bounce', pos: [5, 0.2, -2], size: [3, 0.4, 3], power: 26 },
+      ...[[6, 1, 6], [-8, 1, 4], [-12, 1, -10], [10, 5, -8], [0, 1, -15], [14, 1, 12]].map(p => ({ type: 'coin', pos: p, size: [0.9, 0.9, 0.9] }))] }) },
+};
+
+const studioStore = {
+  all() { return store.get('studio.drafts', {}); },
+  save(id, d) { const all = this.all(); all[id] = d; store.set('studio.drafts', all); },
+  remove(id) { const all = this.all(); delete all[id]; store.set('studio.drafts', all); },
+};
+let S = null; // the open editor
+let currentDraft = store.get('studio.current', null);
+Object.defineProperty(window, 'S', { get: () => S, configurable: true }); // read-only handle for automated tests
+
+function newDraft(tpl, game) {
+  const id = 'd' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+  const g = game || TEMPLATES[tpl].make();
+  studioStore.save(id, { game: g, updated: Date.now(), publishedId: game && game.id && !String(game.id).startsWith('draft') ? game.id : null });
+  currentDraft = id; store.set('studio.current', id);
+  go('studio');
+}
+
+// Create hub: templates, drafts, published games, reference
+function createPage() {
+  const drafts = Object.entries(studioStore.all()).sort((a, b) => b[1].updated - a[1].updated);
+  return `<section class="welcome" style="grid-template-columns:minmax(0,1fr)"><div>
+      <h1>Nebula Studio</h1><p class="muted" style="margin-top:6px;max-width:62ch">Build worlds right here in your browser with the same 3D engine Nebula Player uses. Insert parts, shape them, test-play instantly, then publish so everyone can play.</p>
+    </div></section>
+    <section class="sec"><div class="sec-h"><h2>Start something new</h2></div>
+      <div class="items">${Object.entries(TEMPLATES).map(([k, t]) => `<button class="it tilt" data-new="${k}" style="border:1px solid var(--edge);padding:0;cursor:pointer;text-align:left;font:inherit"><span class="glare"></span>
+        <div class="pic" style="font-size:40px;color:#cfd6ff">${k === 'baseplate' ? '▦' : k === 'obby' ? '⚑' : '◎'}</div><div class="n">${t.name}</div><div class="p small muted" style="color:var(--muted)">${t.blurb}</div></button>`).join('')}
+        <label class="it tilt" style="border:1px solid var(--edge);cursor:pointer"><span class="glare"></span><div class="pic" style="font-size:34px;color:#cfd6ff">⇪</div><div class="n">Import JSON</div><div class="p small muted" style="color:var(--muted)">Open a game.json file.</div><input type="file" id="importfile" accept=".json,application/json" hidden></label>
+      </div></section>
+    <section class="sec"><div class="sec-h"><h2>My drafts</h2><span class="muted small">saved in this browser</span></div>
+      ${drafts.length ? `<div class="items">${drafts.map(([id, d]) => `<div class="it"><div class="pic" style="font-size:13px;padding:10px;text-align:center"><span class="mode ${esc(d.game.mode || 'race')}">${MODE[d.game.mode || 'race']}</span><br>${(d.game.parts || []).length} parts</div>
+        <div class="n">${esc(d.game.title || 'Untitled')}</div><div class="p small muted" style="color:var(--muted)">${new Date(d.updated).toLocaleString()}${d.publishedId ? ' · published' : ''}</div>
+        <div class="act" style="display:flex;gap:6px"><button class="btn blue" data-edit="${esc(id)}" style="flex:1">Edit</button><button class="btn" data-deldraft="${esc(id)}" aria-label="Delete draft">✕</button></div></div>`).join('')}</div>` : '<p class="muted">No drafts yet. Pick a template above.</p>'}</section>
+    <section class="sec"><div class="sec-h"><h2>Published</h2></div><div id="mine" class="muted">${user ? (Api.mode === 'demo' ? 'Publishing needs the Nebula server.' : 'Loading...') : '<a href="#login">Log in</a> to publish games.'}</div></section>
+    <section class="sec"><details><summary style="cursor:pointer;font-weight:700">Part reference</summary>
+      <table class="ref" style="margin-top:10px"><tr><th>Part</th><th>What it does</th></tr>${Object.entries(PART_INFO).map(([k, [n, d]]) => `<tr><td><b>${n}</b> <code>${k}</code></td><td>${esc(d)}</td></tr>`).join('')}</table></details></section>`;
+}
+async function fillMine() {
+  const el = $('#mine'); if (!el || !user || Api.mode !== 'server') return;
+  try {
+    const list = (await Api.call('GET', '/api/studio/mine')).games;
+    el.classList.remove('muted');
+    el.innerHTML = list.length ? `<div class="items">${list.map(g => `<div class="it"><div class="pic"><img src="/games/${esc(g.id)}/thumb.png?v=${g.version}" alt="" onerror="this.remove()"></div>
+      <div class="n">${esc(g.title)}</div><div class="p small" style="color:var(--muted)">version ${g.version}</div>
+      <div class="act" style="display:grid;gap:6px"><a class="btn green" href="#game-${esc(g.id)}">Game page</a><button class="btn blue" data-editpub="${esc(g.id)}">Edit</button><button class="btn" data-unpub="${esc(g.id)}">Unpublish</button></div></div>`).join('')}</div>`
+      : '<p class="muted">Nothing published yet. Open a draft and press Publish.</p>';
+    el._list = list;
+  } catch (e) { el.textContent = e.message; }
+}
+
+// ---------- editor shell ----------
+function studioPage() {
+  const d = currentDraft && studioStore.all()[currentDraft];
+  if (!d) return createPage();
+  return `<div class="studio" id="studio">
+    <div class="st-bar">
+      <a class="btn" href="#create" title="Back to Create">←</a>
+      <input class="t st-title" id="st-title" maxlength="40" aria-label="Game title">
+      <span class="st-sep"></span>
+      <button class="btn" data-st="undo" title="Undo (Ctrl+Z)">↶</button><button class="btn" data-st="redo" title="Redo (Ctrl+Y)">↷</button>
+      <span class="st-sep"></span>
+      <div class="viewtoggle" role="group" aria-label="Tool">${['select', 'move', 'scale'].map((t, i) => `<button data-tool="${t}" title="${t} (${i + 1})">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div>
+      <label class="small muted">Snap <select id="st-snap" class="st-sel"><option value="1">1</option><option value="0.5">0.5</option><option value="0.25">0.25</option><option value="0">off</option></select></label>
+      <button class="btn" data-st="dup" title="Duplicate (Ctrl+D)">Duplicate</button><button class="btn" data-st="del" title="Delete">Delete</button>
+      <span class="st-grow"></span>
+      <span class="small muted" id="st-saved"></span>
+      <button class="btn" data-st="export">Export</button>
+      <button class="btn green" data-st="test">▶ Test</button>
+      <button class="btn blue" data-st="publish">Publish</button>
+    </div>
+    <div class="st-body">
+      <aside class="st-left">
+        <h3>Insert</h3><div class="st-palette">${Object.entries(PART_INFO).map(([k, [n]]) => `<button class="st-pal" data-insert="${k}" title="${esc(PART_INFO[k][1])}"><i style="background:${STUDIO_COLORS[k]}"></i>${n}</button>`).join('')}</div>
+        <h3 style="margin-top:14px">Explorer</h3><div class="st-explorer" id="st-explorer"></div>
+      </aside>
+      <div class="st-view" id="st-view"><canvas id="st-canvas" tabindex="0" aria-label="3D viewport"></canvas>
+        <div class="st-help small">Right-drag orbit · Middle-drag pan · Wheel zoom · WASD fly · Click select · Drag move · Shift-drag up/down · F focus</div>
+        <div class="st-test" id="st-test" hidden><div class="st-testbar"><b id="st-teststat"></b><button class="btn" data-st="stop">■ Stop (Esc)</button></div><div class="st-banner" id="st-banner"></div></div>
+      </div>
+      <aside class="st-right" id="st-props"></aside>
+    </div></div>`;
+}
+
+function mountStudio() {
+  const d = studioStore.all()[currentDraft]; if (!d) return;
+  const canvas = $('#st-canvas');
+  let renderer;
+  try { renderer = new NB.Renderer(canvas); } catch { $('#st-view').innerHTML = '<div class="nogl" style="padding:40px">Nebula Studio needs WebGL2, which this browser could not start.</div>'; return; }
+  S = { draftId: currentDraft, game: d.game, publishedId: d.publishedId, sel: -1, tool: 'move', snap: 1, renderer, canvas, raf: 0,
+    cam: { yaw: 0.7, pitch: 0.62, dist: 46, target: [0, 0, -12] }, undo: [], redo: [], drag: null, keys: new Set(), test: null, t0: performance.now() };
+  S.game.parts = S.game.parts || [];
+  $('#st-title').value = S.game.title || '';
+  paintTools(); paintExplorer(); paintProps();
+  wireStudio();
+  const loop = now => {
+    if (!canvas.isConnected) { S = null; return; }
+    S.dt = Math.min(0.05, (now - (S.last || now)) / 1000); S.last = now;
+    if (S.test) testFrame(); else editFrame();
+    S.raf = requestAnimationFrame(loop);
+  };
+  S.raf = requestAnimationFrame(loop);
+}
+
+// ---------- helpers ----------
+const snapV = v => S.snap ? Math.round(v / S.snap) * S.snap : Math.round(v * 100) / 100;
+const clone = o => JSON.parse(JSON.stringify(o));
+function commit(label) {
+  S.undo.push(JSON.stringify(S.prev || S.game)); if (S.undo.length > 120) S.undo.shift();
+  S.redo = []; S.prev = null; save(label);
+}
+function beginChange() { S.prev = clone(S.game); }
+let saveTimer = 0;
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { if (!S) return; studioStore.save(S.draftId, { game: S.game, updated: Date.now(), publishedId: S.publishedId }); const el = $('#st-saved'); if (el) el.textContent = 'Saved'; }, 300);
+  const el = $('#st-saved'); if (el) el.textContent = 'Saving...';
+}
+function history(dir) {
+  const from = dir < 0 ? S.undo : S.redo, to = dir < 0 ? S.redo : S.undo;
+  if (!from.length) return;
+  to.push(JSON.stringify(S.game)); S.game = JSON.parse(from.pop());
+  if (S.sel >= S.game.parts.length) S.sel = -1;
+  $('#st-title').value = S.game.title || '';
+  save(); paintExplorer(); paintProps();
+}
+function studioTheme() {
+  const th = Object.assign({ sky: '#4f8fd6', fog: '#cfe4f7', fogNear: 80, fogFar: 260, sun: [0.45, 1, 0.3], star: '#ffffff' }, S.game.theme || {});
+  const top = H(th.skyTop || th.sky);
+  th.night = th.night != null ? th.night : (0.3 * top[0] + 0.59 * top[1] + 0.11 * top[2]) < 0.22;
+  th.skyTopRGB = top; th.fogRGB = H(th.fog); th.starRGB = H(th.star || '#ffffff');
+  th.sunRGB = th.sunColor ? H(th.sunColor) : th.night ? [0.55, 0.6, 0.8] : [1.0, 0.95, 0.85];
+  th.skyAmbRGB = th.night ? [0.4, 0.4, 0.55] : [0.55, 0.6, 0.66]; th.groundAmbRGB = th.night ? [0.22, 0.2, 0.28] : [0.34, 0.32, 0.3];
+  th.fogNear = Math.max(th.fogNear, 120); th.fogFar = Math.max(th.fogFar, 420); // see further while editing
+  th.shadows = true;
+  return th;
+}
+const colorOf = p => H(p.color || (p.type === 'block' || !p.type ? (S.game.theme && S.game.theme.block) || STUDIO_COLORS.block : STUDIO_COLORS[p.type]) || STUDIO_COLORS.block);
+
+// ---------- drawing ----------
+function drawPartBox(r, p, opts) {
+  const at = SM.T(...p.pos), sz = SM.S(...p.size);
+  const type = p.type || 'block', col = colorOf(p);
+  const material = type === 'kill' || type === 'spinner' ? 'neon' : p.material || (S.game.theme && S.game.theme.material) || 'plastic';
+  if (type === 'zone') return r.box(SM.chain(at, sz), col, { alpha: 0.18, glow: 0.4 });
+  if (type === 'teleport') return r.box(SM.chain(at, sz), col, { glow: 0.6 });
+  if (type === 'coin') return r.box(SM.chain(at, SM.RY((opts && opts.t) * 2.5 || 0), SM.S(p.size[0], p.size[1], p.size[2] * 0.3)), col, { glow: 0.45 });
+  if (type === 'spinner') return r.box(SM.chain(at, SM.RY((opts && opts.spin) || 0), sz), col, { glow: 0.5, material });
+  r.box(SM.chain(at, sz), col, { glow: type === 'kill' ? 0.55 : type === 'boost' ? 0.3 : type === 'finish' ? 0.15 : 0, material, alpha: p.hidden ? 0.35 : 1 });
+}
+function viewCamera(cam) {
+  const cp = Math.cos(cam.pitch);
+  cam.eye = [cam.target[0] + Math.sin(cam.yaw) * cp * cam.dist, cam.target[1] + Math.sin(cam.pitch) * cam.dist, cam.target[2] + Math.cos(cam.yaw) * cp * cam.dist];
+  return cam;
+}
+function editFrame() {
+  const r = S.renderer, cam = S.cam, t = (performance.now() - S.t0) / 1000;
+  // WASD fly
+  if (document.activeElement === S.canvas) {
+    const k = c => S.keys.has(c), sp = cam.dist * 0.9 * S.dt;
+    const f = (k('KeyW') ? 1 : 0) - (k('KeyS') ? 1 : 0), rt = (k('KeyD') ? 1 : 0) - (k('KeyA') ? 1 : 0), up = (k('KeyE') ? 1 : 0) - (k('KeyQ') ? 1 : 0);
+    const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
+    cam.target[0] += (-sy * f + cy * rt) * sp; cam.target[2] += (-cy * f - sy * rt) * sp; cam.target[1] += up * sp;
+  }
+  r.resize('classic');
+  r.begin(viewCamera(cam), studioTheme(), cam.target);
+  const g = S.game;
+  g.parts.forEach((p, i) => {
+    drawPartBox(r, p, { t, spin: t * (p.speed || 1.5) });
+    if (p.to) r.box(SM.chain(SM.T(...p.to), SM.S(...p.size)), colorOf(p), { alpha: 0.25, glow: 0.3 }); // where a mover goes
+    if (p.type === 'teleport' && p.target) r.box(SM.chain(SM.T(p.target[0], p.target[1] + 1, p.target[2]), SM.S(1, 2, 1)), H('#55e6ff'), { alpha: 0.3, glow: 0.8 });
+    if (i === S.sel) r.box(SM.chain(SM.T(...p.pos), SM.S(p.size[0] + 0.25, p.size[1] + 0.25, p.size[2] + 0.25)), H('#4fd1ff'), { alpha: 0.28, glow: 1 });
+  });
+  // spawn point: a ghost avatar on a pad
+  const sp = g.spawn || [0, 0, 0];
+  r.box(SM.chain(SM.T(sp[0], sp[1] + 0.05, sp[2]), SM.S(2.2, 0.1, 2.2)), H('#19d27a'), { glow: 0.6, alpha: 0.6 });
+  NB.Avatar.draw(r, SM.T(...sp), (user && user.avatar) || Items.DEFAULT_AVATAR, { t });
+  if (S.sel === -2) r.box(SM.chain(SM.T(sp[0], sp[1] + 1.1, sp[2]), SM.S(1.6, 2.6, 1.6)), H('#4fd1ff'), { alpha: 0.25, glow: 1 });
+  // grid
+  if (S.grid !== false) for (let i = -16; i <= 16; i++) {
+    r.box(SM.chain(SM.T(i * 4, 0.02, 0), SM.S(0.04, 0.02, 128)), [1, 1, 1], { alpha: 0.12, glow: 1, shadow: false });
+    r.box(SM.chain(SM.T(0, 0.02, i * 4), SM.S(128, 0.02, 0.04)), [1, 1, 1], { alpha: 0.12, glow: 1, shadow: false });
+  }
+  r.end();
+}
+
+// ---------- picking ----------
+function rayAt(ev) {
+  const b = S.canvas.getBoundingClientRect();
+  const x = ((ev.clientX - b.left) / b.width) * 2 - 1, y = 1 - ((ev.clientY - b.top) / b.height) * 2;
+  const inv = SM.invert(S.renderer.lastVP);
+  const un = (z) => { const v = [x, y, z, 1], o = [0, 0, 0, 0]; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) o[r] += inv[c * 4 + r] * v[c]; return [o[0] / o[3], o[1] / o[3], o[2] / o[3]]; };
+  const a = un(-1), bb = un(1), d = [bb[0] - a[0], bb[1] - a[1], bb[2] - a[2]], l = Math.hypot(...d);
+  return { o: a, d: d.map(v => v / l) };
+}
+function hitBox(ray, pos, size) {
+  let t0 = -Infinity, t1 = Infinity;
+  for (let k = 0; k < 3; k++) {
+    const mn = pos[k] - size[k] / 2, mx = pos[k] + size[k] / 2;
+    if (Math.abs(ray.d[k]) < 1e-9) { if (ray.o[k] < mn || ray.o[k] > mx) return null; continue; }
+    let a = (mn - ray.o[k]) / ray.d[k], b = (mx - ray.o[k]) / ray.d[k];
+    if (a > b) [a, b] = [b, a];
+    t0 = Math.max(t0, a); t1 = Math.min(t1, b);
+    if (t0 > t1) return null;
+  }
+  return t1 < 0 ? null : Math.max(t0, 0);
+}
+function pick(ray) {
+  let best = { i: -1, t: Infinity };
+  const sp = S.game.spawn || [0, 0, 0];
+  const ts = hitBox(ray, [sp[0], sp[1] + 1, sp[2]], [1.4, 2.2, 1.4]);
+  if (ts != null) best = { i: -2, t: ts };
+  S.game.parts.forEach((p, i) => { const t = hitBox(ray, p.pos, p.size); if (t != null && t < best.t) best = { i, t }; });
+  return best;
+}
+const planeHit = (ray, y) => { if (Math.abs(ray.d[1]) < 1e-6) return null; const t = (y - ray.o[1]) / ray.d[1]; return t < 0 ? null : [ray.o[0] + ray.d[0] * t, y, ray.o[2] + ray.d[2] * t]; };
+const selPos = () => S.sel === -2 ? S.game.spawn : S.sel >= 0 ? S.game.parts[S.sel].pos : null;
+
+// ---------- input ----------
+function wireStudio() {
+  const c = S.canvas;
+  c.addEventListener('contextmenu', e => e.preventDefault());
+  c.addEventListener('pointerdown', e => {
+    c.focus(); c.setPointerCapture(e.pointerId);
+    if (S.test) { if (e.button === 2) S.test.look = { x: e.clientX, y: e.clientY }; return; }
+    if (e.button === 2 || (e.button === 0 && e.altKey)) { S.drag = { kind: 'orbit', x: e.clientX, y: e.clientY }; return; }
+    if (e.button === 1) { e.preventDefault(); S.drag = { kind: 'pan', x: e.clientX, y: e.clientY }; return; }
+    const ray = rayAt(e), hit = pick(ray);
+    if (hit.i !== S.sel) { S.sel = hit.i; paintExplorer(); paintProps(); }
+    if (hit.i === -1 || S.tool === 'select') { S.drag = null; return; }
+    const pos = selPos();
+    beginChange();
+    if (S.tool === 'move' || hit.i === -2) {
+      const at = planeHit(ray, pos[1]) || pos;
+      S.drag = { kind: 'move', off: [at[0] - pos[0], at[2] - pos[2]], y: pos[1], sy: e.clientY, start: pos.slice(), moved: false };
+    } else {
+      S.drag = { kind: 'scale', x: e.clientX, y: e.clientY, start: S.game.parts[S.sel].size.slice(), moved: false };
+    }
+  });
+  c.addEventListener('pointermove', e => {
+    if (S.test) { if (S.test.look) { S.test.cam.yaw -= (e.clientX - S.test.look.x) * 0.005; S.test.cam.pitch = Math.min(1.2, Math.max(0.05, S.test.cam.pitch + (e.clientY - S.test.look.y) * 0.004)); S.test.look = { x: e.clientX, y: e.clientY }; } return; }
+    const d = S.drag; if (!d) return;
+    const cam = S.cam;
+    if (d.kind === 'orbit') { cam.yaw -= (e.clientX - d.x) * 0.006; cam.pitch = Math.min(1.45, Math.max(-0.2, cam.pitch + (e.clientY - d.y) * 0.005)); d.x = e.clientX; d.y = e.clientY; return; }
+    if (d.kind === 'pan') {
+      const k = cam.dist * 0.0016, sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), dx = e.clientX - d.x, dy = e.clientY - d.y;
+      cam.target[0] -= (cy * dx - sy * dy) * k; cam.target[2] -= (-sy * dx - cy * dy) * k; d.x = e.clientX; d.y = e.clientY; return;
+    }
+    const pos = selPos(); if (!pos) return;
+    if (d.kind === 'move') {
+      if (e.shiftKey) { pos[1] = snapV(d.start[1] + (d.sy - e.clientY) * cam.dist * 0.0022); }
+      else { const at = planeHit(rayAt(e), d.y); if (at) { pos[0] = snapV(at[0] - d.off[0]); pos[2] = snapV(at[2] - d.off[1]); } }
+      d.moved = true;
+      if (S.sel >= 0) { const p = S.game.parts[S.sel]; if (p.to && d.lastPos) for (let k = 0; k < 3; k++) p.to[k] += pos[k] - d.lastPos[k]; d.lastPos = pos.slice(); }
+    } else if (d.kind === 'scale') {
+      const p = S.game.parts[S.sel], k = cam.dist * 0.004, m = v => Math.max(0.2, S.snap ? Math.round(v / (S.snap / 2)) * (S.snap / 2) : Math.round(v * 100) / 100);
+      if (e.shiftKey) p.size[1] = m(d.start[1] + (d.y - e.clientY) * k);
+      else { p.size[0] = m(d.start[0] + (e.clientX - d.x) * k); p.size[2] = m(d.start[2] + (e.clientY - d.y) * k); }
+      d.moved = true;
+    }
+    paintProps(true);
+  });
+  const end = () => { if (S.test) { S.test.look = null; return; } if (S.drag && S.drag.moved) commit(); S.drag = null; };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+  c.addEventListener('wheel', e => { e.preventDefault(); const cam = S.test ? S.test.cam : S.cam; cam.dist = Math.min(S.test ? 30 : 260, Math.max(S.test ? 5 : 4, cam.dist * Math.exp(e.deltaY * 0.0012))); }, { passive: false });
+  c.addEventListener('keydown', e => {
+    S.keys.add(e.code);
+    if (S.test) { if (e.code === 'Space') { S.test.jumpQueued = true; e.preventDefault(); } if (e.code === 'Escape') stopTest(); return; }
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.code === 'KeyZ') { e.preventDefault(); history(e.shiftKey ? 1 : -1); }
+    else if (mod && e.code === 'KeyY') { e.preventDefault(); history(1); }
+    else if (mod && e.code === 'KeyD') { e.preventDefault(); act('dup'); }
+    else if (e.code === 'Delete' || e.code === 'Backspace') { e.preventDefault(); act('del'); }
+    else if (e.code === 'Escape') { S.sel = -1; paintExplorer(); paintProps(); }
+    else if (e.code === 'KeyF') { const p = selPos(); if (p) S.cam.target = p.slice(); }
+    else if (e.code === 'Digit1') setTool('select'); else if (e.code === 'Digit2') setTool('move'); else if (e.code === 'Digit3') setTool('scale');
+    else if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown'].includes(e.code) && selPos()) {
+      e.preventDefault(); beginChange();
+      const p = selPos(), st = S.snap || 0.1, sy = Math.sin(S.cam.yaw), cy = Math.cos(S.cam.yaw);
+      const f = e.code === 'ArrowUp' ? 1 : e.code === 'ArrowDown' ? -1 : 0, rt = e.code === 'ArrowRight' ? 1 : e.code === 'ArrowLeft' ? -1 : 0;
+      // nudge along whichever world axis is closest to the camera's forward/right
+      const fx = -sy * f + cy * rt, fz = -cy * f - sy * rt;
+      if (Math.abs(fx) > Math.abs(fz)) p[0] = snapV(p[0] + Math.sign(fx) * st); else if (fz) p[2] = snapV(p[2] + Math.sign(fz) * st);
+      if (e.code === 'PageUp') p[1] = snapV(p[1] + st); if (e.code === 'PageDown') p[1] = snapV(p[1] - st);
+      commit(); paintProps(true);
+    }
+  });
+  c.addEventListener('keyup', e => S.keys.delete(e.code));
+  c.addEventListener('blur', () => S.keys.clear());
+  $('#st-title').addEventListener('change', e => { beginChange(); S.game.title = e.target.value.trim(); commit(); });
+  $('#st-snap').addEventListener('change', e => { S.snap = +e.target.value; });
+}
+
+function setTool(t) { S.tool = t; paintTools(); }
+function paintTools() { for (const b of document.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === S.tool)); }
+
+function insertPart(type) {
+  const def = DEFAULTS[type], cam = S.cam;
+  // drop it where the middle of the view meets the ground (or on top of the selected part)
+  const b = S.canvas.getBoundingClientRect();
+  const ray = rayAt({ clientX: b.left + b.width / 2, clientY: b.top + b.height / 2 });
+  const hit = pick(ray);
+  let at;
+  if (hit.i >= 0) { const q = S.game.parts[hit.i]; const pt = [ray.o[0] + ray.d[0] * hit.t, 0, ray.o[2] + ray.d[2] * hit.t]; at = [pt[0], q.pos[1] + q.size[1] / 2, pt[2]]; }
+  else at = planeHit(ray, 0) || [cam.target[0], 0, cam.target[2]];
+  const p = { type, pos: [snapV(at[0]), snapV(at[1] + def.size[1] / 2 + (def.lift || 0)), snapV(at[2])], size: def.size.slice() };
+  for (const k of ['speed', 'power', 'period', 'gravity', 'action']) if (def[k] != null) p[k] = def[k];
+  if (def.push) p.push = def.push.slice();
+  if (def.targets) p.targets = def.targets.slice();
+  if (type === 'checkpoint') p.index = S.game.parts.filter(q => q.type === 'checkpoint').length;
+  if (type === 'mover') p.to = [p.pos[0], p.pos[1], p.pos[2] - 8];
+  if (type === 'teleport') p.target = [p.pos[0], p.pos[1] + 0.2, p.pos[2] - 10];
+  beginChange(); S.game.parts.push(p); S.sel = S.game.parts.length - 1; commit();
+  paintExplorer(); paintProps(); S.canvas.focus();
+}
+
+function act(a) {
+  if (!S) return;
+  if (a === 'undo') return history(-1);
+  if (a === 'redo') return history(1);
+  if (a === 'dup' && S.sel >= 0) {
+    beginChange(); const p = clone(S.game.parts[S.sel]); p.pos[0] = snapV(p.pos[0] + (S.snap || 1) * 2);
+    if (p.to) p.to[0] += (S.snap || 1) * 2; if (p.type === 'checkpoint') p.index = S.game.parts.filter(q => q.type === 'checkpoint').length;
+    S.game.parts.push(p); S.sel = S.game.parts.length - 1; commit(); paintExplorer(); paintProps();
+  }
+  if (a === 'del' && S.sel >= 0) { beginChange(); S.game.parts.splice(S.sel, 1); S.sel = -1; commit(); paintExplorer(); paintProps(); }
+  if (a === 'test') startTest();
+  if (a === 'stop') stopTest();
+  if (a === 'export') exportGame();
+  if (a === 'publish') publish();
+}
+
+// ---------- panels ----------
+function paintExplorer() {
+  const el = $('#st-explorer'); if (!el || !S) return;
+  const rows = [`<button class="st-row${S.sel === -2 ? ' on' : ''}" data-pick="-2"><i style="background:#19d27a"></i>Spawn Point</button>`]
+    .concat(S.game.parts.map((p, i) => `<button class="st-row${i === S.sel ? ' on' : ''}" data-pick="${i}"><i style="background:${esc(p.color || STUDIO_COLORS[p.type || 'block'])}"></i>${esc(PART_INFO[p.type || 'block'][0])}${p.tag ? ` <span class="muted">#${esc(p.tag)}</span>` : ''}</button>`));
+  el.innerHTML = rows.join('');
+  const on = el.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+}
+const num = (label, key, v, step, extra) => `<label class="st-f"><span>${label}</span><input type="number" step="${step || 0.5}" data-k="${key}" value="${v}" ${extra || ''}></label>`;
+const vec3 = (label, key, v, step) => `<div class="st-v"><span>${label}</span>${[0, 1, 2].map(i => `<input type="number" step="${step || 0.5}" data-k="${key}" data-i="${i}" value="${+v[i].toFixed(2)}" aria-label="${label} ${'XYZ'[i]}">`).join('')}</div>`;
+function paintProps(valuesOnly) {
+  const el = $('#st-props'); if (!el || !S) return;
+  if (valuesOnly && S.sel !== -1) { // live update the numbers while dragging, without rebuilding the form
+    const src = S.sel === -2 ? { pos: S.game.spawn } : S.game.parts[S.sel];
+    for (const inp of el.querySelectorAll('input[data-i]')) { const arr = src[inp.dataset.k]; if (arr && document.activeElement !== inp) inp.value = +arr[+inp.dataset.i].toFixed(2); }
+    return;
+  }
+  if (S.sel === -2) {
+    el.innerHTML = `<h3>Spawn Point</h3><p class="small muted">Where players appear.</p>${vec3('Position', 'pos', S.game.spawn)}`;
+    return;
+  }
+  if (S.sel >= 0) {
+    const p = S.game.parts[S.sel], t = p.type || 'block';
+    const colors = Items.PALETTE.concat(['#ff3b2f', '#55e6ff', '#ffffff']);
+    let extra = '';
+    if (t === 'checkpoint') extra += num('Order', 'index', p.index || 0, 1);
+    if (t === 'spinner') extra += num('Spin speed', 'speed', p.speed != null ? p.speed : 1.5, 0.1);
+    if (t === 'bounce') extra += num('Power', 'power', p.power || 26, 1);
+    if (t === 'conveyor') extra += vec3('Push', 'push', p.push || [0, 0, -4], 0.5);
+    if (t === 'teleport') extra += vec3('Target', 'target', p.target || p.pos, 0.5);
+    if (t === 'zone') extra += num('Gravity ×', 'gravity', p.gravity != null ? p.gravity : 0.3, 0.05);
+    if (t === 'boost') extra += num('Boost seconds', 'boost', p.boost || 1.6, 0.1);
+    if (t === 'button') extra += `<label class="st-f"><span>Tags to switch</span><input data-k="targets" value="${esc((p.targets || []).join(', '))}" placeholder="door, bridge"></label>
+      <label class="st-f"><span>Action</span><select data-k="action">${['toggle', 'show', 'hide'].map(a => `<option ${p.action === a ? 'selected' : ''}>${a}</option>`).join('')}</select></label>`;
+    el.innerHTML = `<h3>${esc(PART_INFO[t][0])}</h3><p class="small muted">${esc(PART_INFO[t][1])}</p>
+      <label class="st-f"><span>Type</span><select data-k="type">${Object.keys(PART_INFO).map(k => `<option value="${k}" ${k === t ? 'selected' : ''}>${PART_INFO[k][0]}</option>`).join('')}</select></label>
+      ${vec3('Position', 'pos', p.pos)}${vec3('Size', 'size', p.size)}
+      <div class="st-f"><span>Color</span><div class="st-colors">${colors.map(c => `<button class="swatch${(p.color || '') === c ? ' on' : ''}" data-color2="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}<button class="chip" data-color2="" title="Use the default colour">auto</button></div></div>
+      <label class="st-f"><span>Material</span><select data-k="material"><option value="">default</option>${P.MATERIALS.map(m => `<option ${p.material === m ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
+      ${extra}
+      <label class="st-f st-check"><input type="checkbox" data-k="moves" ${p.to ? 'checked' : ''}><span>Moves back and forth</span></label>
+      ${p.to ? vec3('Moves to', 'to', p.to) + num('Seconds per trip', 'period', p.period || 4, 0.5) : ''}
+      <label class="st-f"><span>Tag</span><input data-k="tag" value="${esc(p.tag || '')}" maxlength="32" placeholder="for buttons, e.g. door"></label>
+      <label class="st-f st-check"><input type="checkbox" data-k="hidden" ${p.hidden ? 'checked' : ''}><span>Starts hidden</span></label>
+      <div style="display:flex;gap:6px;margin-top:10px"><button class="btn" data-st="dup" style="flex:1">Duplicate</button><button class="btn" data-st="del" style="flex:1">Delete</button></div>`;
+    return;
+  }
+  // game settings
+  const g = S.game, th = g.theme || {}, ph = g.physics || {};
+  el.innerHTML = `<h3>Game Settings</h3><p class="small muted">Select a part to edit it. Nothing selected shows these.</p>
+    <label class="st-f"><span>Description</span><textarea data-g="blurb" rows="3" maxlength="300">${esc(g.blurb || '')}</textarea></label>
+    <label class="st-f"><span>Mode</span><select data-g="mode">${['race', 'collect', 'survive', 'hangout'].map(m => `<option value="${m}" ${(g.mode || 'race') === m ? 'selected' : ''}>${MODE[m]}</option>`).join('')}</select></label>
+    ${g.mode === 'collect' ? `<label class="st-f"><span>Coins to collect</span><input type="number" min="1" data-g="goal" value="${g.goal || 1}"></label>` : ''}
+    ${g.mode === 'survive' ? `<label class="st-f"><span>Seconds to survive</span><input type="number" min="5" data-g="goal" value="${g.goal || 30}"></label>` : ''}
+    ${g.mode === 'hangout' ? `<label class="st-f"><span>Players per server</span><input type="number" min="2" max="16" data-g="maxPlayers" value="${g.maxPlayers || 16}"></label>` : ''}
+    <label class="st-f"><span>Genre</span><select data-g="genre">${['Obby', 'Tower', 'Adventure', 'Survival', 'Puzzle Obby', 'Hangout', 'Racing', 'Other'].map(x => `<option ${g.genre === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>
+    <label class="st-f"><span>Difficulty</span><select data-g="difficulty">${[1, 2, 3].map(x => `<option value="${x}" ${(g.difficulty || 1) === x ? 'selected' : ''}>${'★'.repeat(x)}</option>`).join('')}</select></label>
+    <h3 style="margin-top:14px">Sky</h3><div class="chips">${Object.keys(THEMES).map(n => `<button class="chip" data-theme="${n}">${n}</button>`).join('')}</div>
+    <div class="st-v" style="margin-top:8px"><span>Sky / Horizon</span><input type="color" data-t="sky" value="${th.sky || '#2f7bd6'}" aria-label="Sky colour"><input type="color" data-t="fog" value="${th.fog || '#cfe4f7'}" aria-label="Horizon colour"></div>
+    <label class="st-f st-check"><input type="checkbox" data-t="clouds" ${th.clouds ? 'checked' : ''}><span>Clouds</span></label>
+    <label class="st-f st-check"><input type="checkbox" data-t="night" ${th.night ? 'checked' : ''}><span>Night (stars)</span></label>
+    <label class="st-f"><span>Default material</span><select data-t="material"><option value="">plastic</option>${P.MATERIALS.filter(m => m !== 'plastic').map(m => `<option ${th.material === m ? 'selected' : ''}>${m}</option>`).join('')}</select></label>
+    <h3 style="margin-top:14px">Physics</h3>
+    <label class="st-f"><span>Gravity</span><input type="number" min="5" max="120" step="1" data-p="gravity" value="${ph.gravity || 42}"></label>
+    <label class="st-f"><span>Jump power</span><input type="number" min="4" max="40" step="0.5" data-p="jumpVelocity" value="${ph.jumpVelocity || 15}"></label>
+    <label class="st-f"><span>Walk speed</span><input type="number" min="4" max="40" step="0.5" data-p="moveSpeed" value="${ph.moveSpeed || 12}"></label>
+    <label class="st-f st-check"><input type="checkbox" data-p="doubleJump" ${ph.doubleJump ? 'checked' : ''}><span>Double jump</span></label>
+    <div id="st-problems" class="small" style="margin-top:12px"></div>`;
+}
+
+// property edits (delegated)
+document.addEventListener('change', e => {
+  if (!S || !e.target.closest('#st-props')) return;
+  const t = e.target, g = S.game;
+  beginChange();
+  if (t.dataset.g) { const k = t.dataset.g; g[k] = t.type === 'number' || k === 'difficulty' ? +t.value : t.value; if (k === 'mode') { if (t.value === 'collect') g.goal = g.goal || Math.max(1, g.parts.filter(p => p.type === 'coin').length); if (t.value === 'survive') g.goal = g.goal || 30; if (t.value === 'hangout') g.maxPlayers = g.maxPlayers || 16; } commit(); paintProps(); return; }
+  if (t.dataset.t) { g.theme = g.theme || {}; const k = t.dataset.t; if (t.type === 'checkbox') g.theme[k] = t.checked; else if (t.value) g.theme[k] = t.value; else delete g.theme[k]; commit(); return; }
+  if (t.dataset.p) { g.physics = g.physics || {}; const k = t.dataset.p; if (t.type === 'checkbox') g.physics[k] = t.checked; else g.physics[k] = +t.value; commit(); return; }
+  const k = t.dataset.k; if (!k) return;
+  const target = S.sel === -2 ? null : g.parts[S.sel];
+  if (S.sel === -2 && k === 'pos') { g.spawn[+t.dataset.i] = +t.value; commit(); return; }
+  if (!target) return;
+  if (t.dataset.i != null) { target[k] = target[k] || [0, 0, 0]; target[k][+t.dataset.i] = k === 'size' ? Math.max(0.1, +t.value) : +t.value; }
+  else if (k === 'type') { target.type = t.value; Object.assign(target, Object.fromEntries(Object.entries(DEFAULTS[t.value]).filter(([x]) => !['size', 'lift'].includes(x) && target[x] == null).map(([x, v]) => [x, clone(v)]))); if (t.value === 'teleport' && !target.target) target.target = [target.pos[0], target.pos[1], target.pos[2] - 10]; if (t.value === 'checkpoint' && target.index == null) target.index = 0; }
+  else if (k === 'moves') { if (t.checked) { target.to = [target.pos[0], target.pos[1], target.pos[2] - 8]; target.period = target.period || 4; } else { delete target.to; } }
+  else if (k === 'hidden') { if (t.checked) target.hidden = true; else delete target.hidden; }
+  else if (k === 'material') { if (t.value) target.material = t.value; else delete target.material; }
+  else if (k === 'tag') { const v = t.value.trim().replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32); if (v) target.tag = v; else delete target.tag; }
+  else if (k === 'targets') target.targets = t.value.split(',').map(x => x.trim().replace(/[^A-Za-z0-9_-]/g, '')).filter(Boolean).slice(0, 16);
+  else if (k === 'action') target.action = t.value;
+  else target[k] = +t.value;
+  commit(); paintExplorer(); if (['type', 'moves'].includes(k)) paintProps();
+});
+
+// ---------- test play (runs right in the browser) ----------
+function buildGame(forPublish) {
+  const g = clone(S.game);
+  g.id = 'my-game'; g.title = (g.title || '').trim() || 'Untitled';
+  g.author = user ? user.name : 'you'; g.spawn = g.spawn || [0, 0, 0];
+  if (g.theme) for (const k of Object.keys(g.theme)) if (g.theme[k] === '' || g.theme[k] == null) delete g.theme[k];
+  if (g.mode !== 'hangout') delete g.maxPlayers;
+  if (g.mode !== 'collect' && g.mode !== 'survive') delete g.goal;
+  return g;
+}
+function problems(g) {
+  const v = P.validateGame(g);
+  const el = $('#st-problems');
+  if (el) el.innerHTML = v.ok ? '<span class="ok">No problems found.</span>' : `<b style="color:#ff8a9a">Fix these first:</b><ul style="margin:4px 0 0;padding-left:18px">${v.errors.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  return v;
+}
+function startTest() {
+  const g = buildGame();
+  const v = problems(g);
+  if (!v.ok) { S.sel = -1; paintProps(); problems(g); return; }
+  const world = P.makeWorld(g);
+  S.test = { world, theme: studioTheme(), acc: 0, cam: { yaw: g.cameraYaw || 0, pitch: 0.4, dist: 14, target: world.player.pos.slice() }, anim: new NB.Avatar.Animator(), banner: '', bannerT: 0, jumpQueued: false };
+  S.test.theme.fogNear = (g.theme && g.theme.fogNear) || 80; S.test.theme.fogFar = (g.theme && g.theme.fogFar) || 260;
+  $('#st-test').hidden = false; document.querySelector('.studio').classList.add('testing');
+  S.canvas.focus();
+}
+function stopTest() { if (!S || !S.test) return; S.test = null; $('#st-test').hidden = true; document.querySelector('.studio').classList.remove('testing'); }
+function testFrame() {
+  const T = S.test, w = T.world, dt = S.dt, k = c => S.keys.has(c), cam = T.cam;
+  const fwd = (k('KeyW') || k('ArrowUp') ? 1 : 0) - (k('KeyS') || k('ArrowDown') ? 1 : 0), right = (k('KeyD') ? 1 : 0) - (k('KeyA') ? 1 : 0);
+  cam.yaw -= ((k('KeyE') || k('ArrowRight') ? 1 : 0) - (k('KeyQ') || k('ArrowLeft') ? 1 : 0)) * 2.2 * dt;
+  const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), l = Math.hypot(fwd, right) || 1;
+  const x = (-sy * fwd + cy * right) / l, z = (-cy * fwd - sy * right) / l;
+  T.acc += dt; let jump = T.jumpQueued;
+  while (T.acc >= 1 / 120) {
+    const ev = P.step(w, 1 / 120, { x, z, jump, jumpHeld: k('Space') }); jump = false; T.acc -= 1 / 120;
+    for (const e of ev) {
+      if (e === 'checkpoint') { T.banner = 'Checkpoint!'; T.bannerT = 1.2; }
+      if (e === 'coin') { T.banner = `Coin ${w.coins}${w.mode === 'collect' ? '/' + w.goal : ''}`; T.bannerT = 0.8; }
+      if (e === 'death') { T.banner = 'Oof! Respawning...'; T.bannerT = 1; }
+      if (e === 'finish') { T.banner = `You win! ${w.finishTime.toFixed(1)}s`; T.bannerT = 99; }
+    }
+  }
+  T.jumpQueued = false;
+  const pl = w.player, speed = Math.hypot(pl.vel[0], pl.vel[2]);
+  T.anim.update(dt, speed, pl.grounded);
+  for (let a = 0; a < 3; a++) cam.target[a] += ([pl.pos[0], pl.pos[1] + 1.6, pl.pos[2]][a] - cam.target[a]) * Math.min(1, dt * 12);
+  const r = S.renderer; r.resize('classic');
+  r.begin(viewCamera(cam), T.theme, cam.target);
+  for (const p of w.parts) {
+    if (!p.active) { if (p.tag) r.box(SM.chain(SM.T(...p.pos), SM.S(...p.size)), colorOf(p), { alpha: 0.18 }); continue; }
+    drawPartBox(r, Object.assign({}, p, { hidden: false }), { t: w.time, spin: p.angle });
+  }
+  if (pl.freeze <= 0) NB.Avatar.draw(r, SM.chain(SM.T(...pl.pos), SM.RY(pl.facing)), (user && user.avatar) || Items.DEFAULT_AVATAR, { swing: T.anim.swing, air: !pl.grounded, t: w.time });
+  r.end();
+  T.bannerT -= dt;
+  const stat = w.mode === 'collect' ? `Coins ${w.coins}/${w.goal}` : w.mode === 'survive' ? `Survived ${Math.floor(w.streak)}/${w.goal}s` : w.mode === 'hangout' ? 'Hangout' : `Stage ${Math.max(0, w.checkpoint + 1)}/${w.checkpoints.length}`;
+  $('#st-teststat').textContent = `${stat} · ${w.time.toFixed(1)}s · Wipeouts ${w.deaths} · WASD move, Space jump, right-drag look`;
+  $('#st-banner').textContent = T.bannerT > 0 ? T.banner : '';
+}
+
+// ---------- export / import / publish ----------
+function exportGame() {
+  const g = buildGame(), json = JSON.stringify(g, null, 1);
+  modal(`<h2>Export</h2><p class="small muted">Your game as a game.json file.</p><textarea id="st-json" rows="10" style="width:100%;font:12px Consolas,monospace;background:rgba(0,0,0,.35);color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:8px" readonly>${esc(json)}</textarea>
+    <button class="btn blue" id="st-copy">Copy JSON</button><a class="btn" id="st-dl" download="${esc((g.title || 'game').toLowerCase().replace(/[^a-z0-9]+/g, '-'))}.json" href="data:application/json;charset=utf-8,${encodeURIComponent(json)}">Download</a><button class="btn" data-close>Close</button>`);
+}
+document.addEventListener('click', e => {
+  if (e.target.id === 'st-copy') {
+    const t = $('#st-json'); t.select();
+    try { navigator.clipboard.writeText(t.value).then(() => { e.target.textContent = 'Copied!'; }, () => { e.target.textContent = 'Press Ctrl+C to copy'; }); } catch { e.target.textContent = 'Press Ctrl+C to copy'; }
+  }
+});
+document.addEventListener('change', e => {
+  if (e.target.id !== 'importfile' || !e.target.files[0]) return;
+  const f = e.target.files[0];
+  if (f.size > 2e6) { modal('<h2>Too big</h2><p>Game files can be up to 2 MB.</p><button class="btn" data-close>OK</button>'); return; }
+  f.text().then(txt => {
+    let g; try { g = JSON.parse(txt); } catch { g = null; }
+    if (!g || !Array.isArray(g.parts)) { modal('<h2>Not a game file</h2><p>That file is not a Nebula game.json.</p><button class="btn" data-close>OK</button>'); return; }
+    delete g.id; newDraft(null, g);
+  });
+});
+function thumbnail() {
+  // render the current editor view into a 480x270 PNG
+  const src = S.canvas, c = document.createElement('canvas'); c.width = 480; c.height = 270;
+  const sw = src.width, sh = src.height, k = Math.max(480 / sw, 270 / sh), w = 480 / k, h = 270 / k;
+  c.getContext('2d').drawImage(src, (sw - w) / 2, (sh - h) / 2, w, h, 0, 0, 480, 270);
+  return c.toDataURL('image/png');
+}
+async function publish() {
+  if (!user) { modal('<h2>Log in to publish</h2><p>Publishing puts your game on Nebula for everyone.</p><a class="btn green" href="#login" data-close>Log In</a><button class="btn" data-close>Cancel</button>'); return; }
+  if (Api.mode !== 'server') { modal('<h2>Needs the Nebula server</h2><p>This page is running in demo mode, so it can\'t publish. Your draft is saved in this browser; export it or open Nebula Studio on your Nebula site.</p><button class="btn" data-close>OK</button>'); return; }
+  const g = buildGame();
+  S.sel = -1; paintProps();
+  const v = problems(g);
+  if (!v.ok) { modal(`<h2>Not ready yet</h2><p>Fix the problems listed under Game Settings, then publish again.</p><button class="btn" data-close>OK</button>`); return; }
+  editFrame(); // make sure the canvas holds a fresh frame for the thumbnail
+  const thumb = thumbnail();
+  modal(`<span class="orb spin" aria-hidden="true" style="width:46px;height:46px"></span><h2>Publishing ${esc(g.title)}...</h2>`);
+  try {
+    const r = await Api.call('POST', '/api/studio/publish', { id: S.publishedId || undefined, game: g, thumb });
+    S.publishedId = r.id; save();
+    await refreshCommunity();
+    modal(`<h2>Published!</h2><p><b>${esc(g.title)}</b> is live (version ${r.version}). Anyone can find it and press Play.</p>
+      <a class="btn green" href="#game-${esc(r.id)}" data-close>Open game page</a><button class="btn" data-close>Keep building</button>`);
+  } catch (err) { modal(`<h2>Could not publish</h2><p>${esc(err.message)}</p><button class="btn" data-close>OK</button>`); }
+}
+
+// community games from the server join the catalog
+function ugcFallbackThumb(g) {
+  const c = document.createElement('canvas'); c.width = 240; c.height = 240; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 240, 240); gr.addColorStop(0, g.accent || '#7c5cff'); gr.addColorStop(1, g.fog || '#0b1030');
+  x.fillStyle = gr; x.fillRect(0, 0, 240, 240); x.fillStyle = 'rgba(255,255,255,.9)'; x.font = 'bold 96px Segoe UI, Arial'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText((g.title || '?')[0].toUpperCase(), 120, 128); return c.toDataURL('image/png');
+}
+async function refreshCommunity() {
+  if (Api.mode !== 'server') return;
+  try { stats = await Api.stats(); } catch { return; }
+  for (let i = GAMES.length - 1; i >= 0; i--) if (GAMES[i].ugc) GAMES.splice(i, 1);
+  for (const g of Object.values(stats)) {
+    if (!g.ugc) continue;
+    const pic = g.hasThumb ? `/games/${encodeURIComponent(g.id)}/thumb.png?v=${g.version}` : ugcFallbackThumb(g);
+    GAMES.push(Object.assign({}, g, { img: pic, hero: pic, sq: pic, ugc: true }));
+  }
+}
+
+// studio clicks
+document.addEventListener('click', e => {
+  const t = e.target;
+  const nw = t.closest('[data-new]'); if (nw) newDraft(nw.dataset.new);
+  const ed = t.closest('[data-edit]'); if (ed) { currentDraft = ed.dataset.edit; store.set('studio.current', currentDraft); go('studio'); }
+  const dd = t.closest('[data-deldraft]'); if (dd) { studioStore.remove(dd.dataset.deldraft); render(); }
+  const ep = t.closest('[data-editpub]');
+  if (ep) { const item = ($('#mine')._list || []).find(x => x.id === ep.dataset.editpub); if (item) { const found = Object.entries(studioStore.all()).find(([, d]) => d.publishedId === item.id); if (found) { currentDraft = found[0]; store.set('studio.current', currentDraft); go('studio'); } else newDraft(null, item.game); } }
+  const up = t.closest('[data-unpub]');
+  if (up) modal(`<h2>Unpublish this game?</h2><p>Players won't be able to find or play it any more. Your draft stays in this browser.</p>
+      <button class="btn blue" data-unpubyes="${esc(up.dataset.unpub)}">Unpublish</button><button class="btn" data-close>Cancel</button>`);
+  const uy = t.closest('[data-unpubyes]');
+  if (uy) { Api.call('POST', '/api/studio/unpublish', { id: uy.dataset.unpubyes }).then(refreshCommunity).then(() => { closeModal(); render(); }).catch(err => modal(`<h2>Could not unpublish</h2><p>${esc(err.message)}</p><button class="btn" data-close>OK</button>`)); }
+  if (!S) return;
+  const ins = t.closest('[data-insert]'); if (ins) insertPart(ins.dataset.insert);
+  const st = t.closest('[data-st]'); if (st) act(st.dataset.st);
+  const tl = t.closest('[data-tool]'); if (tl) setTool(tl.dataset.tool);
+  const pk = t.closest('[data-pick]'); if (pk) { S.sel = +pk.dataset.pick; paintExplorer(); paintProps(); const p = selPos(); if (p) S.cam.target = p.slice(); }
+  const c2 = t.closest('[data-color2]'); if (c2 && S.sel >= 0) { beginChange(); const p = S.game.parts[S.sel]; if (c2.dataset.color2) p.color = c2.dataset.color2; else delete p.color; commit(); paintExplorer(); paintProps(); }
+  const th = t.closest('[data-theme]'); if (th) { beginChange(); const keep = S.game.theme && S.game.theme.material; S.game.theme = Object.assign({}, THEMES[th.dataset.theme]); if (keep) S.game.theme.material = keep; commit(); paintProps(); }
+});
+
 
 // ---------------- router + chrome ----------------
 function chrome() {
@@ -1277,6 +2274,7 @@ function render() {
   else if (h === 'catalog') html = catalog();
   else if (h === 'avatar') html = avatarPage();
   else if (h === 'create') html = createPage();
+  else if (h === 'studio') { html = studioPage(); tab = 'create'; }
   else if (h === 'download') html = downloadPage();
   else if (h === 'login' || h === 'signup') { html = user ? home() : authPage(h); tab = user ? 'home' : ''; }
   else { html = home(); tab = 'home'; }
@@ -1290,6 +2288,9 @@ function render() {
   if ($('#stage')) mountStage($('#stage'), () => draft, { dist: 6.2, y: 0.9, pitch: 0.16, asteroid: true });
   if ($('#hero')) { const look = user ? user.avatar : Object.assign({}, Items.DEFAULT_AVATAR, { hat: 'hat-wizard', face: 'face-visor', shirt: '#6b327c' }); mountStage($('#hero'), () => look, { dist: 7, y: 0.9, pitch: 0.18, asteroid: true, yaw: 0.9 }); }
   if ($('#galaxy')) mountGalaxy();
+  document.body.classList.toggle('studio-on', !!$('#studio'));
+  if ($('#studio')) mountStudio();
+  if (h === 'create') fillMine();
   countUp();
 }
 const go = h => { if (location.hash === '#' + h) render(); else location.hash = h; };
@@ -1357,13 +2358,14 @@ document.addEventListener('submit', async e => {
   catch (err) { $('#au-err').textContent = err.message; btn.disabled = false; }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-addEventListener('hashchange', () => { if (location.hash === '#games' && $('#clearq')) query = ''; if (location.hash.startsWith('#game-')) gameTab = 'about'; render(); scrollTo(0, 0); });
+addEventListener('hashchange', () => { closeModal(); if (location.hash === '#games' && $('#clearq')) query = ''; if (location.hash.startsWith('#game-')) gameTab = 'about'; render(); scrollTo(0, 0); });
 
 (async () => {
   try { const r = await fetch('/api/health', { cache: 'no-store' }); if (!r.ok) throw 0; await r.json(); Api = ServerApi; }
   catch { Api = DemoApi; $('#demo').hidden = false; }
   try { user = await Api.me(); } catch { user = null; }
   try { stats = await Api.stats(); } catch { stats = {}; }
+  await refreshCommunity();
   render();
   // live player counts refresh every 20 seconds
   setInterval(async () => { if (Api.mode !== 'server' || document.hidden) return; try { stats = await Api.stats(); } catch { /* keep old */ } }, 20000);

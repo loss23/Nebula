@@ -1,7 +1,7 @@
 {
-  "site": "http://localhost:8080",
+  "site": "https://nebula-occx.onrender.com",
   "hosts": [
-    "http://localhost:8080"
+    "https://nebula-occx.onrender.com"
   ],
-  "_comment": "site: the Nebula website the player sends people to. hosts: websites allowed to sign players in and serve games (add your Render URL, e.g. https://nebula-site.onrender.com, to both) then rebuild."
+  "_comment": "site: the Nebula website the player sends people to. hosts: websites allowed to sign players in and serve games. For local testing, start the player with NEBULA_HOSTS=http://localhost:8080 instead of editing this file."
 }
