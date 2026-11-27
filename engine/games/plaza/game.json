@@ -1,0 +1,2815 @@
+{
+ "id": "plaza",
+ "title": "Nebula Plaza",
+ "author": "Nebula Team",
+ "genre": "Hangout",
+ "difficulty": 1,
+ "mode": "hangout",
+ "maxPlayers": 16,
+ "blurb": "Hang out with other players. Chat, dance on the light-up floor, bounce on trampolines, race the boost track and float down from the lookout tower.",
+ "spawn": [
+  0,
+  0.3,
+  12
+ ],
+ "cameraYaw": 0,
+ "theme": {
+  "sky": "#2f7bd6",
+  "fog": "#cfe4f7",
+  "block": "#a3a2a5",
+  "accent": "#00a2ff",
+  "fogNear": 90,
+  "fogFar": 320,
+  "sun": [
+   0.45,
+   1,
+   0.35
+  ],
+  "clouds": true
+ },
+ "music": {
+  "root": 60,
+  "scale": [
+   0,
+   2,
+   4,
+   7,
+   9
+  ],
+  "bpm": 112
+ },
+ "physics": {
+  "killY": -20
+ },
+ "parts": [
+  {
+   "type": "block",
+   "pos": [
+    0,
+    -0.5,
+    0
+   ],
+   "size": [
+    160,
+    1,
+    160
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    0.1,
+    0
+   ],
+   "size": [
+    44,
+    0.2,
+    44
+   ],
+   "color": "#a3a2a5",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    0.1,
+    27
+   ],
+   "size": [
+    62,
+    0.2,
+    6
+   ],
+   "color": "#d7c59a",
+   "material": "sand"
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    0.1,
+    -27
+   ],
+   "size": [
+    62,
+    0.2,
+    6
+   ],
+   "color": "#d7c59a",
+   "material": "sand"
+  },
+  {
+   "type": "block",
+   "pos": [
+    27,
+    0.1,
+    0
+   ],
+   "size": [
+    6,
+    0.2,
+    48
+   ],
+   "color": "#d7c59a",
+   "material": "sand"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -27,
+    0.1,
+    0
+   ],
+   "size": [
+    6,
+    0.2,
+    48
+   ],
+   "color": "#d7c59a",
+   "material": "sand"
+  },
+  {
+   "type": "boost",
+   "pos": [
+    0,
+    0.25,
+    27
+   ],
+   "size": [
+    4,
+    0.1,
+    5
+   ]
+  },
+  {
+   "type": "boost",
+   "pos": [
+    0,
+    0.25,
+    -27
+   ],
+   "size": [
+    4,
+    0.1,
+    5
+   ]
+  },
+  {
+   "type": "boost",
+   "pos": [
+    27,
+    0.25,
+    0
+   ],
+   "size": [
+    5,
+    0.1,
+    4
+   ]
+  },
+  {
+   "type": "boost",
+   "pos": [
+    -27,
+    0.25,
+    0
+   ],
+   "size": [
+    5,
+    0.1,
+    4
+   ]
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    0.8,
+    6
+   ],
+   "size": [
+    12,
+    1.2,
+    1
+   ],
+   "color": "#e5e4df",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    0.8,
+    -6
+   ],
+   "size": [
+    12,
+    1.2,
+    1
+   ],
+   "color": "#e5e4df",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    6,
+    0.8,
+    0
+   ],
+   "size": [
+    1,
+    1.2,
+    12
+   ],
+   "color": "#e5e4df",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -6,
+    0.8,
+    0
+   ],
+   "size": [
+    1,
+    1.2,
+    12
+   ],
+   "color": "#e5e4df",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    0.45,
+    0
+   ],
+   "size": [
+    11,
+    0.5,
+    11
+   ],
+   "color": "#55a5af",
+   "material": "plastic"
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    2,
+    0
+   ],
+   "size": [
+    1.6,
+    3.6,
+    1.6
+   ],
+   "color": "#e5e4df",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    4,
+    0
+   ],
+   "size": [
+    4.5,
+    0.6,
+    4.5
+   ],
+   "color": "#e5e4df",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    4.45,
+    0
+   ],
+   "size": [
+    3.6,
+    0.3,
+    3.6
+   ],
+   "color": "#9fc3e9",
+   "material": "plastic"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -14,
+    1,
+    -14
+   ],
+   "size": [
+    5,
+    0.3,
+    1.4
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -16,
+    0.55,
+    -14
+   ],
+   "size": [
+    0.4,
+    0.7,
+    1.2
+   ],
+   "color": "#635f62",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -12,
+    0.55,
+    -14
+   ],
+   "size": [
+    0.4,
+    0.7,
+    1.2
+   ],
+   "color": "#635f62",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    14,
+    1,
+    -14
+   ],
+   "size": [
+    5,
+    0.3,
+    1.4
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    12,
+    0.55,
+    -14
+   ],
+   "size": [
+    0.4,
+    0.7,
+    1.2
+   ],
+   "color": "#635f62",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    16,
+    0.55,
+    -14
+   ],
+   "size": [
+    0.4,
+    0.7,
+    1.2
+   ],
+   "color": "#635f62",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -14,
+    1,
+    14
+   ],
+   "size": [
+    5,
+    0.3,
+    1.4
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -16,
+    0.55,
+    14
+   ],
+   "size": [
+    0.4,
+    0.7,
+    1.2
+   ],
+   "color": "#635f62",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -12,
+    0.55,
+    14
+   ],
+   "size": [
+    0.4,
+    0.7,
+    1.2
+   ],
+   "color": "#635f62",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    14,
+    1,
+    14
+   ],
+   "size": [
+    5,
+    0.3,
+    1.4
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    12,
+    0.55,
+    14
+   ],
+   "size": [
+    0.4,
+    0.7,
+    1.2
+   ],
+   "color": "#635f62",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    16,
+    0.55,
+    14
+   ],
+   "size": [
+    0.4,
+    0.7,
+    1.2
+   ],
+   "color": "#635f62",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    1,
+    -17
+   ],
+   "size": [
+    5,
+    0.3,
+    1.4
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -2,
+    0.55,
+    -17
+   ],
+   "size": [
+    0.4,
+    0.7,
+    1.2
+   ],
+   "color": "#635f62",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    2,
+    0.55,
+    -17
+   ],
+   "size": [
+    0.4,
+    0.7,
+    1.2
+   ],
+   "color": "#635f62",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    1,
+    17
+   ],
+   "size": [
+    5,
+    0.3,
+    1.4
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -2,
+    0.55,
+    17
+   ],
+   "size": [
+    0.4,
+    0.7,
+    1.2
+   ],
+   "color": "#635f62",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    2,
+    0.55,
+    17
+   ],
+   "size": [
+    0.4,
+    0.7,
+    1.2
+   ],
+   "color": "#635f62",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -17,
+    1,
+    0
+   ],
+   "size": [
+    1.4,
+    0.3,
+    5
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -17,
+    0.55,
+    -2
+   ],
+   "size": [
+    1.2,
+    0.7,
+    0.4
+   ],
+   "color": "#635f62",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -17,
+    0.55,
+    2
+   ],
+   "size": [
+    1.2,
+    0.7,
+    0.4
+   ],
+   "color": "#635f62",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    17,
+    1,
+    0
+   ],
+   "size": [
+    1.4,
+    0.3,
+    5
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    17,
+    0.55,
+    -2
+   ],
+   "size": [
+    1.2,
+    0.7,
+    0.4
+   ],
+   "color": "#635f62",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    17,
+    0.55,
+    2
+   ],
+   "size": [
+    1.2,
+    0.7,
+    0.4
+   ],
+   "color": "#635f62",
+   "material": "slate"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -21,
+    3,
+    -21
+   ],
+   "size": [
+    0.5,
+    6,
+    0.5
+   ],
+   "color": "#1b2a35",
+   "material": "plastic"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -21,
+    6.3,
+    -21
+   ],
+   "size": [
+    1.2,
+    0.8,
+    1.2
+   ],
+   "color": "#fdea8d",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    21,
+    3,
+    -21
+   ],
+   "size": [
+    0.5,
+    6,
+    0.5
+   ],
+   "color": "#1b2a35",
+   "material": "plastic"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    21,
+    6.3,
+    -21
+   ],
+   "size": [
+    1.2,
+    0.8,
+    1.2
+   ],
+   "color": "#fdea8d",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -21,
+    3,
+    21
+   ],
+   "size": [
+    0.5,
+    6,
+    0.5
+   ],
+   "color": "#1b2a35",
+   "material": "plastic"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -21,
+    6.3,
+    21
+   ],
+   "size": [
+    1.2,
+    0.8,
+    1.2
+   ],
+   "color": "#fdea8d",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    21,
+    3,
+    21
+   ],
+   "size": [
+    0.5,
+    6,
+    0.5
+   ],
+   "color": "#1b2a35",
+   "material": "plastic"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    21,
+    6.3,
+    21
+   ],
+   "size": [
+    1.2,
+    0.8,
+    1.2
+   ],
+   "color": "#fdea8d",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    40,
+    0.3,
+    -8
+   ],
+   "size": [
+    5,
+    0.6,
+    5
+   ],
+   "color": "#1b2a35",
+   "material": "plastic"
+  },
+  {
+   "type": "bounce",
+   "pos": [
+    40,
+    0.7,
+    -8
+   ],
+   "size": [
+    4,
+    0.2,
+    4
+   ],
+   "color": "#0d69ac",
+   "power": 30
+  },
+  {
+   "type": "block",
+   "pos": [
+    44,
+    0.3,
+    0
+   ],
+   "size": [
+    5,
+    0.6,
+    5
+   ],
+   "color": "#1b2a35",
+   "material": "plastic"
+  },
+  {
+   "type": "bounce",
+   "pos": [
+    44,
+    0.7,
+    0
+   ],
+   "size": [
+    4,
+    0.2,
+    4
+   ],
+   "color": "#c4281c",
+   "power": 30
+  },
+  {
+   "type": "block",
+   "pos": [
+    40,
+    0.3,
+    8
+   ],
+   "size": [
+    5,
+    0.6,
+    5
+   ],
+   "color": "#1b2a35",
+   "material": "plastic"
+  },
+  {
+   "type": "bounce",
+   "pos": [
+    40,
+    0.7,
+    8
+   ],
+   "size": [
+    4,
+    0.2,
+    4
+   ],
+   "color": "#f5cd30",
+   "power": 30
+  },
+  {
+   "type": "block",
+   "pos": [
+    -7.5,
+    0.15,
+    38
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#ff66cc",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -7.5,
+    0.15,
+    41
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#f5cd30",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -7.5,
+    0.15,
+    44
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#0d69ac",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -7.5,
+    0.15,
+    47
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#ff66cc",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -7.5,
+    0.15,
+    50
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#f5cd30",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -7.5,
+    0.15,
+    53
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#0d69ac",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -4.5,
+    0.15,
+    38
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#55a5af",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -4.5,
+    0.15,
+    41
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#a4bd47",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -4.5,
+    0.15,
+    44
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#da8541",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -4.5,
+    0.15,
+    47
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#55a5af",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -4.5,
+    0.15,
+    50
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#a4bd47",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -4.5,
+    0.15,
+    53
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#da8541",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -1.5,
+    0.15,
+    38
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#f5cd30",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -1.5,
+    0.15,
+    41
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#0d69ac",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -1.5,
+    0.15,
+    44
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#ff66cc",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -1.5,
+    0.15,
+    47
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#f5cd30",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -1.5,
+    0.15,
+    50
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#0d69ac",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -1.5,
+    0.15,
+    53
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#ff66cc",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    1.5,
+    0.15,
+    38
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#a4bd47",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    1.5,
+    0.15,
+    41
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#da8541",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    1.5,
+    0.15,
+    44
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#55a5af",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    1.5,
+    0.15,
+    47
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#a4bd47",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    1.5,
+    0.15,
+    50
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#da8541",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    1.5,
+    0.15,
+    53
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#55a5af",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    4.5,
+    0.15,
+    38
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#0d69ac",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    4.5,
+    0.15,
+    41
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#ff66cc",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    4.5,
+    0.15,
+    44
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#f5cd30",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    4.5,
+    0.15,
+    47
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#0d69ac",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    4.5,
+    0.15,
+    50
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#ff66cc",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    4.5,
+    0.15,
+    53
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#f5cd30",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    7.5,
+    0.15,
+    38
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#da8541",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    7.5,
+    0.15,
+    41
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#55a5af",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    7.5,
+    0.15,
+    44
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#a4bd47",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    7.5,
+    0.15,
+    47
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#da8541",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    7.5,
+    0.15,
+    50
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#55a5af",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    7.5,
+    0.15,
+    53
+   ],
+   "size": [
+    3,
+    0.3,
+    3
+   ],
+   "color": "#a4bd47",
+   "material": "neon"
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    1,
+    50
+   ],
+   "size": [
+    22,
+    2,
+    6
+   ],
+   "color": "#1b2a35",
+   "material": "plastic"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -8,
+    3.5,
+    51
+   ],
+   "size": [
+    3,
+    3,
+    3
+   ],
+   "color": "#1b2a35",
+   "material": "plastic"
+  },
+  {
+   "type": "block",
+   "pos": [
+    8,
+    3.5,
+    51
+   ],
+   "size": [
+    3,
+    3,
+    3
+   ],
+   "color": "#1b2a35",
+   "material": "plastic"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -8,
+    3.5,
+    49.45
+   ],
+   "size": [
+    1.6,
+    1.6,
+    0.1
+   ],
+   "color": "#635f62"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    8,
+    3.5,
+    49.45
+   ],
+   "size": [
+    1.6,
+    1.6,
+    0.1
+   ],
+   "color": "#635f62"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -40,
+    9,
+    -40
+   ],
+   "size": [
+    4,
+    18,
+    4
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -33.591,
+    0.49,
+    -36.3
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -36.3,
+    1.23,
+    -33.591
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -40,
+    1.97,
+    -32.6
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -43.7,
+    2.71,
+    -33.591
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -46.409,
+    3.45,
+    -36.3
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -47.4,
+    4.19,
+    -40
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -46.409,
+    4.93,
+    -43.7
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -43.7,
+    5.67,
+    -46.409
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -40,
+    6.41,
+    -47.4
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -36.3,
+    7.15,
+    -46.409
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -33.591,
+    7.89,
+    -43.7
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -32.6,
+    8.63,
+    -40
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -33.591,
+    9.37,
+    -36.3
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -36.3,
+    10.11,
+    -33.591
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -40,
+    10.85,
+    -32.6
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -43.7,
+    11.59,
+    -33.591
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -46.409,
+    12.33,
+    -36.3
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -47.4,
+    13.07,
+    -40
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -46.409,
+    13.81,
+    -43.7
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -43.7,
+    14.55,
+    -46.409
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -40,
+    15.29,
+    -47.4
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -36.3,
+    16.03,
+    -46.409
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -33.591,
+    16.77,
+    -43.7
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -32.6,
+    17.51,
+    -40
+   ],
+   "size": [
+    2.6,
+    0.5,
+    2.6
+   ],
+   "color": "#d7c59a",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -40,
+    18.25,
+    -40
+   ],
+   "size": [
+    12,
+    0.5,
+    12
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -40,
+    19.1,
+    -34
+   ],
+   "size": [
+    12,
+    1.2,
+    0.4
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -40,
+    19.1,
+    -46
+   ],
+   "size": [
+    12,
+    1.2,
+    0.4
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -46,
+    19.1,
+    -40
+   ],
+   "size": [
+    0.4,
+    1.2,
+    12
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "zone",
+   "pos": [
+    -28,
+    10,
+    -40
+   ],
+   "size": [
+    8,
+    20,
+    8
+   ],
+   "gravity": 0.15
+  },
+  {
+   "type": "teleport",
+   "pos": [
+    -22,
+    0.3,
+    -22
+   ],
+   "size": [
+    2.4,
+    0.2,
+    2.4
+   ],
+   "target": [
+    -40,
+    18.7,
+    -40
+   ]
+  },
+  {
+   "type": "block",
+   "pos": [
+    9.89,
+    2.996,
+    -55.578
+   ],
+   "size": [
+    1.2,
+    5.992,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    9.89,
+    7.392,
+    -55.578
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    9.89,
+    9.192,
+    -55.578
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    45.674,
+    2.591,
+    30.954
+   ],
+   "size": [
+    1.2,
+    5.183,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    45.674,
+    6.583,
+    30.954
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    45.674,
+    8.383,
+    30.954
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -51.583,
+    3.376,
+    39.248
+   ],
+   "size": [
+    1.2,
+    6.753,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -51.583,
+    8.153,
+    39.248
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -51.583,
+    9.953,
+    39.248
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -43.775,
+    2.259,
+    -30.594
+   ],
+   "size": [
+    1.2,
+    4.519,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -43.775,
+    5.919,
+    -30.594
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -43.775,
+    7.719,
+    -30.594
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -31.353,
+    3.376,
+    40.03
+   ],
+   "size": [
+    1.2,
+    6.751,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -31.353,
+    8.151,
+    40.03
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -31.353,
+    9.951,
+    40.03
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -26.209,
+    2.651,
+    44.823
+   ],
+   "size": [
+    1.2,
+    5.302,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -26.209,
+    6.702,
+    44.823
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -26.209,
+    8.502,
+    44.823
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    60.528,
+    2.346,
+    -21.842
+   ],
+   "size": [
+    1.2,
+    4.693,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    60.528,
+    6.093,
+    -21.842
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    60.528,
+    7.893,
+    -21.842
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -39.856,
+    2.404,
+    -45.005
+   ],
+   "size": [
+    1.2,
+    4.809,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -39.856,
+    6.209,
+    -45.005
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -39.856,
+    8.009,
+    -45.005
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    53.57,
+    2.827,
+    29.449
+   ],
+   "size": [
+    1.2,
+    5.655,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    53.57,
+    7.055,
+    29.449
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    53.57,
+    8.855,
+    29.449
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    21.264,
+    2.356,
+    -52.745
+   ],
+   "size": [
+    1.2,
+    4.712,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    21.264,
+    6.112,
+    -52.745
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    21.264,
+    7.912,
+    -52.745
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -27.146,
+    2.245,
+    -58.075
+   ],
+   "size": [
+    1.2,
+    4.49,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -27.146,
+    5.89,
+    -58.075
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -27.146,
+    7.69,
+    -58.075
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    14.205,
+    3.24,
+    -69.579
+   ],
+   "size": [
+    1.2,
+    6.48,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    14.205,
+    7.88,
+    -69.579
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    14.205,
+    9.68,
+    -69.579
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -50.628,
+    2.386,
+    -43.684
+   ],
+   "size": [
+    1.2,
+    4.773,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -50.628,
+    6.173,
+    -43.684
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -50.628,
+    7.973,
+    -43.684
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -34.969,
+    2.635,
+    40.463
+   ],
+   "size": [
+    1.2,
+    5.271,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -34.969,
+    6.671,
+    40.463
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -34.969,
+    8.471,
+    40.463
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -35.344,
+    3.249,
+    40.834
+   ],
+   "size": [
+    1.2,
+    6.497,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -35.344,
+    7.897,
+    40.834
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -35.344,
+    9.697,
+    40.834
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -41.435,
+    2.562,
+    34.87
+   ],
+   "size": [
+    1.2,
+    5.124,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -41.435,
+    6.524,
+    34.87
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -41.435,
+    8.324,
+    34.87
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    19.605,
+    2.649,
+    -65.442
+   ],
+   "size": [
+    1.2,
+    5.298,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    19.605,
+    6.698,
+    -65.442
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    19.605,
+    8.498,
+    -65.442
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -61.845,
+    2.454,
+    4.562
+   ],
+   "size": [
+    1.2,
+    4.908,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -61.845,
+    6.308,
+    4.562
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -61.845,
+    8.108,
+    4.562
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  },
+  {
+   "type": "block",
+   "pos": [
+    -60.842,
+    2.872,
+    -8.958
+   ],
+   "size": [
+    1.2,
+    5.744,
+    1.2
+   ],
+   "color": "#7c5c46",
+   "material": "wood"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -60.842,
+    7.144,
+    -8.958
+   ],
+   "size": [
+    5,
+    3.2,
+    5
+   ],
+   "color": "#287f47",
+   "material": "grass"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -60.842,
+    8.944,
+    -8.958
+   ],
+   "size": [
+    3,
+    1.6,
+    3
+   ],
+   "color": "#4b974b",
+   "material": "grass"
+  }
+ ],
+ "version": 1,
+ "minTime": 0
+}

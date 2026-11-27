@@ -1,0 +1,14 @@
+{
+  "name": "nebula",
+  "private": true,
+  "description": "Nebula: desktop engine (engine/), platform server (server/) and website (website/).",
+  "scripts": {
+    "postinstall": "npm --prefix engine install",
+    "start": "npm --prefix engine start",
+    "dev": "npm --prefix engine run dev",
+    "dist:win": "npm --prefix engine run dist:win",
+    "dist:mac": "npm --prefix engine run dist:mac",
+    "dist:linux": "npm --prefix engine run dist:linux",
+    "server": "node server/server.js"
+  }
+}
