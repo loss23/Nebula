@@ -1,0 +1,44 @@
+# Builds Nebula Player installers. Push a tag like v0.1.0 (or run it by hand from the Actions tab).
+# Windows produces NebulaPlayer-Setup-<ver>.exe (installer) and NebulaPlayer-Portable-<ver>.exe.
+name: Build Nebula Player
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            script: dist:win
+          - os: macos-latest
+            script: dist:mac
+          - os: ubuntu-latest
+            script: dist:linux
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run ${{ matrix.script }}
+        env:
+          # unsigned builds; add signing certs here later
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nebula-player-${{ matrix.os }}
+          path: |
+            engine/dist/*.exe
+            engine/dist/*.dmg
+            engine/dist/*.AppImage
+          if-no-files-found: error

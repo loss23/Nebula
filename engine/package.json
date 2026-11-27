@@ -1,0 +1,48 @@
+{
+  "name": "nebula-player",
+  "productName": "Nebula Player",
+  "version": "0.1.0",
+  "description": "Nebula desktop engine: plays games from the Nebula platform.",
+  "author": "Nebula Team",
+  "main": "main.js",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win --x64",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "gg.nebula.player",
+    "productName": "Nebula Player",
+    "copyright": "Nebula Team",
+    "directories": { "buildResources": "build", "output": "dist" },
+    "files": ["main.js", "preload.js", "renderer/**", "games/**", "build/icon.png"],
+    "protocols": [{ "name": "Nebula", "schemes": ["nebula"] }],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nebula Player",
+      "artifactName": "NebulaPlayer-Setup-${version}.${ext}"
+    },
+    "portable": { "artifactName": "NebulaPlayer-Portable-${version}.${ext}" },
+    "mac": { "category": "public.app-category.games", "icon": "build/icon.png", "target": "dmg" },
+    "linux": { "target": "AppImage", "category": "Game", "icon": "build/icon.png" }
+  }
+}

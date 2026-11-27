@@ -1,0 +1,30 @@
+server {
+    listen ${PORT};
+    listen [::]:${PORT};
+    server_name _;
+    root /usr/share/nginx/html;
+    server_tokens off;
+
+    gzip on;
+    gzip_types text/html application/json text/css application/javascript font/ttf;
+    gzip_min_length 1024;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+
+    # Render health check
+    location = /healthz { access_log off; default_type text/plain; return 200 "ok"; }
+
+    # The site is a single page with hash routes; always serve the latest copy.
+    location = / { add_header Cache-Control "no-cache" always; try_files /index.html =404; }
+
+    # Game packages: catalog + per-game game.json and thumb.png
+    location /games/ {
+        add_header Cache-Control "public, max-age=300" always;
+        add_header Access-Control-Allow-Origin "*" always;
+        try_files $uri =404;
+    }
+
+    location / { try_files $uri /index.html; }
+}

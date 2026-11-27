@@ -1,0 +1,109 @@
+[
+ {
+  "id": "launchpad",
+  "title": "Launchpad Obby",
+  "author": "Nebula Team",
+  "blurb": "The classic first course. Stairs, lava steps, shuttles, spinners and a bounce pad off the station deck.",
+  "genre": "Obby",
+  "theme": {
+   "sky": "#1a1c2c",
+   "fog": "#29366f",
+   "star": "#f4f4f4",
+   "block": "#566c86",
+   "accent": "#73eff7",
+   "fogNear": 45,
+   "fogFar": 150,
+   "sun": [
+    0.5,
+    1,
+    0.35
+   ]
+  },
+  "difficulty": 1,
+  "hasThumb": true
+ },
+ {
+  "id": "moonrock",
+  "title": "Moonrock Leap",
+  "author": "Nebula Team",
+  "blurb": "Low gravity on a grey moon. Learn the double jump, climb the crater wall and ride the drifting rocks.",
+  "genre": "Obby",
+  "theme": {
+   "sky": "#1a1c2c",
+   "fog": "#333c57",
+   "star": "#f4f4f4",
+   "block": "#94b0c2",
+   "accent": "#a7f070",
+   "fogNear": 60,
+   "fogFar": 200,
+   "sun": [
+    -0.4,
+    1,
+    0.5
+   ],
+   "avatar": {
+    "skin": "#f4f4f4",
+    "shirt": "#f4f4f4",
+    "pants": "#94b0c2"
+   }
+  },
+  "difficulty": 2,
+  "hasThumb": true
+ },
+ {
+  "id": "neon-tower",
+  "title": "Neon Tower",
+  "author": "Nebula Team",
+  "blurb": "A spiral climb around a glowing column. Sweeping lasers, vanishing steps and one big bounce near the top.",
+  "genre": "Tower",
+  "theme": {
+   "sky": "#1a1c2c",
+   "fog": "#5d275d",
+   "star": "#73eff7",
+   "block": "#3b5dc9",
+   "accent": "#ef7d57",
+   "fogNear": 30,
+   "fogFar": 110,
+   "sun": [
+    0.3,
+    1,
+    0.6
+   ],
+   "avatar": {
+    "skin": "#ffcd75",
+    "shirt": "#b13e53",
+    "pants": "#1a1c2c"
+   }
+  },
+  "difficulty": 3,
+  "hasThumb": true
+ },
+ {
+  "id": "lava-rush",
+  "title": "Lava Rush",
+  "author": "Nebula Team",
+  "blurb": "A fast run over a lava sea. Narrow beams, quick shuttles and three spinners in a row.",
+  "genre": "Obby",
+  "theme": {
+   "sky": "#5d275d",
+   "fog": "#b13e53",
+   "star": "#ffcd75",
+   "block": "#333c57",
+   "accent": "#ffcd75",
+   "fogNear": 35,
+   "fogFar": 120,
+   "sun": [
+    0.2,
+    1,
+    -0.4
+   ],
+   "avatar": {
+    "skin": "#ffcd75",
+    "shirt": "#38b764",
+    "pants": "#257179"
+   }
+  },
+  "difficulty": 3,
+  "hasThumb": true
+ }
+]

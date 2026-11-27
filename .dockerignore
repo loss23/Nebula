@@ -1,0 +1,9 @@
+**/node_modules
+shots
+tools
+website/src
+engine/renderer
+engine/*.js
+engine/package*.json
+*.zip
+.git

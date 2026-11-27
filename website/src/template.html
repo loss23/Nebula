@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nebula — Play Games</title>
+<style>
+/* VOICE: an arcade cabinet's attract screen crossed with a 2006 game portal — playful, loud, chunky.
+   IDEA: the site behaves like a game-cartridge shelf; every game is a cartridge you pull out and play.
+   PICTURE: a real in-engine screenshot of the featured game fills the first screen, framed like a CRT.
+   COLOUR and TYPE: Sweetie 16 palette, ink ground in both themes, gold accent; NebulaPixel 5x7 font at crisp multiples.
+   LAYOUT: sticky top bar, featured hero, cartridge grid; game pages, a creator guide and a download page on hash routes. */
+@font-face{font-family:NebulaPixel;src:url(data:font/ttf;base64,__FONT__) format('truetype')}
+:root{color-scheme:dark;--ink:#1a1c2c;--plum:#5d275d;--berry:#b13e53;--coral:#ef7d57;--gold:#ffcd75;--lime:#a7f070;--green:#38b764;--teal:#257179;--navy:#29366f;--blue:#3b5dc9;--sky:#41a6f6;--cyan:#73eff7;--white:#f4f4f4;--mist:#94b0c2;--slate:#566c86;--steel:#333c57;--px:4px}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--ink);color:var(--white);font:20px/1.5 NebulaPixel,ui-monospace,monospace;letter-spacing:1px;overflow-x:clip;-webkit-font-smoothing:none}
+body::after{content:"";pointer-events:none;position:fixed;inset:0;z-index:90;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.16) 2px 3px)}
+a{color:var(--cyan)}
+img{image-rendering:pixelated;display:block;width:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+h1,h2,h3{font-weight:normal;margin:0;line-height:1.15}
+h1{font-size:40px;text-shadow:4px 4px 0 var(--ink)}
+h2{font-size:30px;color:var(--gold)}
+h3{font-size:20px}
+p{margin:0 0 14px;max-width:62ch}
+.muted{color:var(--mist)}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--navy);border-bottom:var(--px) solid var(--ink);box-shadow:inset 0 var(--px) 0 var(--blue)}
+.top .wrap{display:flex;align-items:center;gap:20px;min-height:68px;flex-wrap:wrap;padding-block:8px}
+.logo{display:flex;align-items:center;gap:12px;font-size:30px;color:var(--cyan);text-decoration:none;text-shadow:3px 3px 0 var(--ink)}
+.logo i{width:24px;height:24px;background:var(--gold);box-shadow:6px 6px 0 var(--berry)}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--white);text-decoration:none;padding:8px 12px;border:var(--px) solid transparent}
+nav a:hover{background:var(--blue)}
+nav a.on{background:var(--ink);border-color:var(--ink);color:var(--gold)}
+.search{margin-left:auto;display:flex;align-items:center;background:var(--ink);border:var(--px) solid var(--ink);box-shadow:inset 0 0 0 2px var(--slate)}
+.search input{all:unset;font:inherit;font-size:20px;padding:8px 12px;width:min(260px,52vw);color:var(--white)}
+.search input::placeholder{color:var(--slate)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:8px 22px;font:inherit;font-size:20px;color:var(--white);background:var(--slate);border:var(--px) solid var(--ink);box-shadow:inset -4px -4px 0 rgba(0,0,0,.3),inset 4px 4px 0 rgba(255,255,255,.18),4px 4px 0 var(--ink);text-decoration:none;cursor:pointer}
+.btn:hover{filter:brightness(1.15)}
+.btn:active{transform:translate(4px,4px);box-shadow:inset 4px 4px 0 rgba(0,0,0,.3)}
+.btn:focus-visible,.cart:focus-visible,input:focus-visible{outline:var(--px) solid var(--gold);outline-offset:2px}
+.btn.play{background:var(--green);font-size:30px;min-height:64px;padding:8px 32px}
+.btn.play::before{content:"";border:10px solid transparent;border-left:14px solid var(--white);border-right:0;margin-right:4px}
+.btn.gold{background:var(--gold);color:var(--ink)}
+/* hero */
+.hero{background:linear-gradient(var(--plum),var(--ink) 85%);border-bottom:var(--px) solid var(--ink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:center;padding-block:36px}
+.screen{align-self:start;position:relative;border:8px solid var(--ink);box-shadow:0 0 0 var(--px) var(--slate),12px 12px 0 var(--ink);background:var(--ink)}
+.screen img{aspect-ratio:16/9;object-fit:cover}
+.screen .tag{position:absolute;left:12px;top:12px;background:var(--berry);padding:2px 10px;box-shadow:4px 4px 0 var(--ink)}
+.hero .kicker{color:var(--lime);margin-bottom:10px}
+.hero p{color:var(--mist);margin:14px 0 22px}
+.dots{display:flex;gap:10px;margin-top:22px}
+.dots button{width:44px;height:44px;border:var(--px) solid var(--ink);background:var(--steel);cursor:pointer;padding:0}
+.dots button[aria-pressed=true]{background:var(--gold)}
+.dots button span{display:block;margin:auto;width:12px;height:12px;background:var(--ink)}
+/* shelves */
+.band{padding:36px 0}
+.shelf-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+.cart{display:flex;flex-direction:column;background:var(--steel);border:var(--px) solid var(--ink);box-shadow:6px 6px 0 var(--ink);text-decoration:none;color:var(--white);transition:transform .06s steps(1)}
+.cart:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
+.cart img{aspect-ratio:16/9;object-fit:cover;border-bottom:var(--px) solid var(--ink)}
+.cart .body{padding:10px 12px 12px;display:grid;gap:2px}
+.cart .by{color:var(--mist)}
+.meta{display:flex;justify-content:space-between;gap:8px;color:var(--gold);flex-wrap:wrap}
+.diff{letter-spacing:4px}
+.empty{color:var(--mist);padding:28px;border:var(--px) dashed var(--slate)}
+.make{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;padding:20px;background:repeating-linear-gradient(45deg,var(--navy) 0 12px,#243066 12px 24px);border:var(--px) solid var(--ink);box-shadow:6px 6px 0 var(--ink);text-decoration:none;color:var(--white);min-height:220px}
+.make b{font-weight:normal;font-size:30px;color:var(--gold)}
+/* game page */
+.gp{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;padding-block:32px}
+.panel{background:var(--steel);border:var(--px) solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:20px}
+.panel h3{background:var(--blue);margin:-20px -20px 16px;padding:8px 20px;border-bottom:var(--px) solid var(--ink)}
+dl.stats{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0}
+dl.stats dt{color:var(--mist)}dl.stats dd{margin:0;text-align:right}
+.crumb{color:var(--mist);text-decoration:none}
+.crumb:hover{color:var(--white)}
+/* code + tables */
+pre{background:var(--ink);border:var(--px) solid var(--slate);padding:16px;overflow-x:auto;font:16px/1.5 ui-monospace,Menlo,Consolas,monospace;letter-spacing:0;color:var(--lime);margin:0}
+.code{position:relative}
+.code .btn{position:absolute;right:10px;top:10px;min-height:40px;padding:4px 12px;font-size:20px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:2px solid var(--ink);vertical-align:top}
+th{color:var(--gold);font-weight:normal}
+td code{color:var(--cyan);font:16px ui-monospace,monospace;letter-spacing:0}
+.steps{counter-reset:s;display:grid;gap:14px;padding:0;margin:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;background:var(--gold);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.os{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.os .panel p{color:var(--mist)}
+/* launch modal */
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(26,28,44,.75);padding:16px}
+.modal[hidden]{display:none}
+.win{width:min(520px,100%);background:var(--steel);border:var(--px) solid var(--ink);box-shadow:10px 10px 0 var(--ink)}
+.win .bar{background:var(--gold);color:var(--ink);padding:8px 16px;display:flex;justify-content:space-between;align-items:center}
+.win .bar button{all:unset;cursor:pointer;width:44px;height:36px;text-align:center}
+.win .in{padding:20px;display:grid;gap:14px}
+.load{height:24px;border:var(--px) solid var(--white);padding:2px}
+.load i{display:block;height:100%;width:0;background:var(--lime);animation:fill 1.6s steps(12) forwards}
+@keyframes fill{to{width:100%}}
+footer{background:var(--steel);border-top:var(--px) solid var(--ink);margin-top:40px;padding:22px 0;color:var(--mist)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.blink{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.blink,.load i{animation:none}.load i{width:100%}.cart{transition:none}}
+@media (max-width:860px){.hero .wrap,.gp,.two{grid-template-columns:minmax(0,1fr)}h1{font-size:30px}}
+@media (max-width:600px){body{font-size:20px}.search{margin-left:0;width:100%}.search input{width:100%}.btn.play{width:100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#discover"><i></i>NEBULA</a>
+  <nav>
+    <a href="#discover" data-r="discover">DISCOVER</a>
+    <a href="#create" data-r="create">CREATE</a>
+    <a href="#download" data-r="download">DOWNLOAD</a>
+  </nav>
+  <label class="search"><span class="sr" hidden>Search games</span><input id="q" type="search" placeholder="SEARCH GAMES" aria-label="Search games"></label>
+</div></header>
+
+<main id="view"></main>
+
+<div class="modal" id="launch" hidden role="dialog" aria-modal="true" aria-labelledby="launch-title">
+  <div class="win">
+    <div class="bar"><span id="launch-title">STARTING NEBULA PLAYER</span><button id="launch-x" aria-label="Close">X</button></div>
+    <div class="in">
+      <div id="launch-game" style="font-size:30px"></div>
+      <div class="load"><i></i></div>
+      <p class="muted">Your game opens in the Nebula Player app. Accept the prompt if your browser asks to open it.</p>
+      <p class="muted">Nothing happened? <a href="#download" id="launch-dl">Get Nebula Player</a>, then press Play again.</p>
+    </div>
+  </div>
+</div>
+
+<footer><div class="wrap"><span>NEBULA · A PLATFORM FOR BLOCKY GAMES</span><span>V0.1 PREVIEW</span></div></footer>
+
+<script>
+{
+const GAMES = /*__DATA__*/[];
+const PART_TYPES = [
+  ['block', 'Solid platform. The default.', 'pos, size, color'],
+  ['checkpoint', 'Pad with a flag. Respawn point after touching it.', 'index (0, 1, 2 ...)'],
+  ['finish', 'Pad with a gold arch. Touch it to clear the course.', ''],
+  ['kill', 'Lava or lasers. Touching it sends you back to the last flag.', ''],
+  ['spinner', 'A bar spinning around its centre. Deadly.', 'speed (rad/s), phase'],
+  ['mover', 'Platform that slides between pos and to and carries the player.', 'to, period (s)'],
+  ['bounce', 'Launch pad.', 'power (default 26)'],
+  ['vanish', 'Flickers, then disappears for 2.4 s after you step on it.', ''],
+  ['conveyor', 'Pushes anyone standing on it.', 'push [x, y, z] per second'],
+  ['deco', 'Scenery only. No collision.', 'color'],
+];
+const SAMPLE = `{
+  "id": "my-first-obby",
+  "title": "My First Obby",
+  "author": "you",
+  "genre": "Obby",
+  "difficulty": 1,
+  "blurb": "Three jumps and a finish line.",
+  "spawn": [0, 0, 0],
+  "theme": { "sky": "#1a1c2c", "fog": "#29366f", "star": "#f4f4f4",
+             "block": "#566c86", "accent": "#73eff7" },
+  "music": { "root": 57, "scale": [0, 3, 5, 7, 10], "bpm": 132 },
+  "physics": { "gravity": 42, "jumpVelocity": 15, "doubleJump": false },
+  "parts": [
+    { "type": "block",      "pos": [0, -0.5, 0],   "size": [10, 1, 10] },
+    { "type": "block",      "pos": [0, 0.5, -9],   "size": [4, 1, 4] },
+    { "type": "checkpoint", "pos": [3, 1.5, -16],  "size": [6, 1, 6], "index": 0 },
+    { "type": "spinner",    "pos": [3, 2.9, -16],  "size": [5, 0.7, 0.7], "speed": 1.5 },
+    { "type": "mover",      "pos": [3, 1.5, -22],  "size": [4, 1, 4],
+      "to": [3, 1.5, -30], "period": 4 },
+    { "type": "finish",     "pos": [3, 1.5, -37],  "size": [10, 1, 10] }
+  ]
+}`;
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
+const byId = id => GAMES.find(g => g.id === id);
+let featured = 0, query = '';
+
+function cart(g) {
+  return `<a class="cart" href="#game-${esc(g.id)}">
+    <img src="${g.img}" alt="Screenshot of ${esc(g.title)}" loading="lazy">
+    <div class="body"><h3>${esc(g.title)}</h3><span class="by">BY ${esc(g.author)}</span>
+    <div class="meta"><span>${esc(g.genre)}</span><span class="diff" title="Difficulty ${g.difficulty} of 3">${stars(g.difficulty)}</span></div></div></a>`;
+}
+
+function playBtn(g) {
+  return `<a class="btn play" href="nebula://play/${esc(g.id)}" data-play="${esc(g.id)}">PLAY</a>`;
+}
+
+function discover() {
+  const f = GAMES[featured];
+  const list = GAMES.filter(g => !query || (g.title + ' ' + g.genre + ' ' + g.author + ' ' + g.blurb).toLowerCase().includes(query));
+  const shelf = (title, items, extra) => `
+    <section class="band"><div class="wrap">
+      <div class="shelf-head"><h2>${title}</h2><span class="muted">${items.length} ${items.length === 1 ? 'GAME' : 'GAMES'}</span></div>
+      <div class="grid">${items.map(cart).join('')}${extra || ''}</div>
+    </div></section>`;
+  if (query) {
+    return shelf(`RESULTS FOR "${esc(query.toUpperCase())}"`, list) + (list.length ? '' : `<div class="wrap"><p class="empty">No games match. Try "obby" or "tower".</p></div>`);
+  }
+  return `
+  <section class="hero"><div class="wrap">
+    <a class="screen" href="#game-${esc(f.id)}"><img src="${f.hero}" alt="Screenshot of ${esc(f.title)}"><span class="tag">FEATURED</span></a>
+    <div>
+      <div class="kicker">&gt; NOW PLAYING<span class="blink">_</span></div>
+      <h1>${esc(f.title)}</h1>
+      <p>${esc(f.blurb)}</p>
+      ${playBtn(f)}
+      <div class="dots" role="group" aria-label="Featured game">${GAMES.map((g, i) => `<button data-feat="${i}" aria-pressed="${i === featured}" aria-label="${esc(g.title)}"><span></span></button>`).join('')}</div>
+    </div>
+  </div></section>
+  ${shelf('OBBIES', GAMES.filter(g => g.genre === 'Obby'))}
+  ${shelf('ALL GAMES', GAMES, `<a class="make" href="#create"><b>+ YOUR GAME</b><span>Build an obby with a JSON file and share it on Nebula.</span><span class="btn gold">START CREATING</span></a>`)}`;
+}
+
+function gamePage(g) {
+  const more = GAMES.filter(x => x.id !== g.id);
+  return `
+  <div class="wrap">
+    <p style="margin-top:24px"><a class="crumb" href="#discover">&lt; DISCOVER</a> <span class="muted">/ ${esc(g.genre.toUpperCase())}</span></p>
+    <div class="gp" style="padding-top:8px">
+      <div class="screen"><img src="${g.hero}" alt="Screenshot of ${esc(g.title)}"></div>
+      <div style="display:grid;gap:20px;align-content:start">
+        <div><h1>${esc(g.title)}</h1><p class="muted" style="margin-top:6px">BY ${esc(g.author)}</p></div>
+        ${playBtn(g)}
+        <div class="panel"><h3>ABOUT</h3><p style="margin:0">${esc(g.blurb)}</p></div>
+        <div class="panel"><h3>STATS</h3><dl class="stats">
+          <dt>GENRE</dt><dd>${esc(g.genre)}</dd>
+          <dt>DIFFICULTY</dt><dd class="diff" style="color:var(--gold)">${stars(g.difficulty)}</dd>
+          <dt>CHECKPOINTS</dt><dd>${g.checkpoints}</dd>
+          <dt>PARTS</dt><dd>${g.parts}</dd>
+          <dt>GRAVITY</dt><dd>${g.lowGravity ? 'LOW' : 'NORMAL'}</dd>
+          <dt>DOUBLE JUMP</dt><dd>${g.doubleJump ? 'YES' : 'NO'}</dd>
+          <dt>PLAYERS</dt><dd>1 (MULTIPLAYER SOON)</dd>
+        </dl></div>
+      </div>
+    </div>
+  </div>
+  <section class="band"><div class="wrap">
+    <div class="shelf-head"><h2>MORE GAMES</h2></div>
+    <div class="grid">${more.map(cart).join('')}</div>
+  </div></section>`;
+}
+
+function createPage() {
+  return `
+  <section class="band"><div class="wrap">
+    <h1>MAKE A GAME</h1>
+    <p class="muted" style="margin-top:10px">Every Nebula game is one <b style="font-weight:normal;color:var(--gold)">game.json</b> file: a list of blocks, a theme and a few physics settings. Nebula Player does the rest.</p>
+  </div></section>
+  <section class="band" style="padding-top:0"><div class="wrap two">
+    <div class="panel"><h3>HOW IT WORKS</h3>
+      <ol class="steps">
+        <li><span>Copy the sample on the right into <b style="font-weight:normal;color:var(--cyan)">games/my-first-obby/game.json</b> inside your Nebula Player folder.</span></li>
+        <li><span>Lay out parts along -Z. One unit is about one stud. A normal jump clears about 5 units of gap and 2.5 units of height.</span></li>
+        <li><span>Restart Nebula Player. Your game shows up in the library, ready to test.</span></li>
+        <li><span>Publishing straight to this site comes with creator accounts. Until then, share the file.</span></li>
+      </ol>
+    </div>
+    <div class="code"><button class="btn" id="copy" type="button">COPY</button><pre id="sample">${esc(SAMPLE)}</pre></div>
+  </div></section>
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="panel"><h3>PART TYPES</h3>
+      <div style="overflow-x:auto"><table><thead><tr><th>TYPE</th><th>WHAT IT DOES</th><th>EXTRA FIELDS</th></tr></thead>
+      <tbody>${PART_TYPES.map(([t, d, f]) => `<tr><td><code>${t}</code></td><td>${esc(d)}</td><td>${f ? `<code>${esc(f)}</code>` : '<span class="muted">-</span>'}</td></tr>`).join('')}</tbody></table></div>
+      <p class="muted" style="margin:16px 0 0">Every part needs <code style="color:var(--cyan)">pos</code> (its centre) and <code style="color:var(--cyan)">size</code>, both as [x, y, z]. Colours are hex strings. Each game also sets <code style="color:var(--cyan)">spawn</code>, <code style="color:var(--cyan)">theme</code>, <code style="color:var(--cyan)">music</code> and <code style="color:var(--cyan)">physics</code>.</p>
+    </div>
+  </div></section>`;
+}
+
+function downloadPage() {
+  const os = [['WINDOWS', 'Installer (.exe)'], ['MACOS', 'Disk image (.dmg)'], ['LINUX', 'AppImage']];
+  return `
+  <section class="band"><div class="wrap">
+    <h1>GET NEBULA PLAYER</h1>
+    <p class="muted" style="margin-top:10px">Games run in the Nebula Player desktop app, not in the browser. Install it once and every Play button on this site opens your game in it.</p>
+  </div></section>
+  <section class="band" style="padding-top:0"><div class="wrap" style="display:grid;gap:28px">
+    <div class="os">${os.map(([n, f]) => `<div class="panel"><h3>${n}</h3><p>${f}</p><span class="btn" aria-disabled="true" style="opacity:.6;cursor:default">COMING IN V0.2</span></div>`).join('')}</div>
+    <div class="panel"><h3>RUN IT FROM SOURCE TODAY</h3>
+      <p>Needs Node.js 20 or newer. From the <b style="font-weight:normal;color:var(--cyan)">engine</b> folder of the Nebula project:</p>
+      <div class="code"><button class="btn" id="copy2" type="button">COPY</button><pre id="src">npm install
+npm start          # opens Nebula Player
+npm run dist       # builds an installer for this computer</pre></div>
+      <p class="muted" style="margin:14px 0 0">Running <b style="font-weight:normal">npm run dist</b> once registers the nebula:// link type, so Play buttons here can launch the app.</p>
+    </div>
+  </div></section>`;
+}
+
+function render() {
+  const h = location.hash.slice(1) || 'discover';
+  let route = h, html;
+  if (h.startsWith('game-') && byId(h.slice(5))) { html = gamePage(byId(h.slice(5))); route = 'discover'; }
+  else if (h === 'create') html = createPage();
+  else if (h === 'download') html = downloadPage();
+  else { html = discover(); route = 'discover'; }
+  $('#view').innerHTML = html;
+  for (const a of document.querySelectorAll('nav a')) a.classList.toggle('on', a.dataset.r === route);
+  document.title = h.startsWith('game-') && byId(h.slice(5)) ? `${byId(h.slice(5)).title} — Nebula` : 'Nebula — Play Games';
+}
+
+function copyFrom(id, btn) {
+  const t = $(id).textContent;
+  const done = ok => { btn.textContent = ok ? 'COPIED!' : 'SELECT + COPY'; setTimeout(() => (btn.textContent = 'COPY'), 1500); };
+  try { navigator.clipboard.writeText(t).then(() => done(true), () => done(false)); } catch { done(false); }
+}
+
+document.addEventListener('click', e => {
+  const play = e.target.closest('[data-play]');
+  if (play) { const g = byId(play.dataset.play); $('#launch-game').textContent = g.title; const m = $('#launch'); m.hidden = false; const bar = m.querySelector('.load i'); bar.style.animation = 'none'; bar.offsetWidth; bar.style.animation = ''; $('#launch-x').focus(); }
+  const feat = e.target.closest('[data-feat]');
+  if (feat) { featured = +feat.dataset.feat; render(); }
+  if (e.target.id === 'copy') copyFrom('#sample', e.target);
+  if (e.target.id === 'copy2') copyFrom('#src', e.target);
+  if (e.target.id === 'launch-x' || e.target.id === 'launch' || e.target.id === 'launch-dl') $('#launch').hidden = true;
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') $('#launch').hidden = true; });
+$('#q').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); if (location.hash.slice(1) && location.hash !== '#discover') { location.hash = 'discover'; } else render(); });
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+render();
+}
+</script>
+</body>
+</html>

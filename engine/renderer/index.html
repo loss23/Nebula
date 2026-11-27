@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'">
+  <title>Nebula Player</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- LIBRARY -->
+  <section id="library" class="screen" hidden>
+    <header class="titlebar">
+      <div class="logo"><span class="logo-mark"></span>NEBULA <em>PLAYER</em></div>
+      <div class="wallet">STARDUST <b id="stardust">0</b></div>
+    </header>
+    <main class="library">
+      <h2>&gt; INSTALLED GAMES<span class="blink">_</span></h2>
+      <div id="games" class="grid"></div>
+      <p class="tip">TIP: PRESS PLAY ON ANY GAME ON THE NEBULA WEBSITE AND IT OPENS RIGHT HERE.</p>
+    </main>
+    <footer class="statusbar"><span>V0.1.0</span><span>WASD MOVE · SPACE JUMP · MOUSE LOOK · R RESTART · M MUTE</span></footer>
+  </section>
+
+  <!-- LOADING -->
+  <section id="loading" class="screen" hidden>
+    <div class="loading-box">
+      <div class="logo big"><span class="logo-mark"></span>NEBULA</div>
+      <div id="loading-title" class="loading-title">LOADING...</div>
+      <div class="bar"><i></i></div>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section id="play" class="screen" hidden>
+    <canvas id="view"></canvas>
+    <canvas id="hud"></canvas>
+    <div id="pause" class="modal" hidden>
+      <div class="window">
+        <div class="window-title">PAUSED</div>
+        <button id="btn-resume" class="btn primary">RESUME</button>
+        <button id="btn-restart" class="btn">RESTART</button>
+        <button id="btn-quit" class="btn">QUIT TO LIBRARY</button>
+      </div>
+    </div>
+    <div id="finish" class="modal" hidden>
+      <div class="window">
+        <div class="window-title gold">COURSE CLEAR!</div>
+        <dl class="stats">
+          <dt>TIME</dt><dd id="finish-time">0:00.00</dd>
+          <dt>DEATHS</dt><dd id="finish-deaths">0</dd>
+          <dt>BEST</dt><dd id="finish-best">-</dd>
+          <dt>STARDUST</dt><dd id="finish-dust" class="gold">+0</dd>
+        </dl>
+        <button id="btn-again" class="btn primary">PLAY AGAIN</button>
+        <button id="btn-library" class="btn">LIBRARY</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="crt" aria-hidden="true"></div>
+
+  <script src="js/math.js"></script>
+  <script src="js/fontdata.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/gfx.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
