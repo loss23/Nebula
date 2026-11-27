@@ -3,7 +3,8 @@
 A Roblox-style platform for blocky platformer games, with a retro look.
 
 - **engine/**: Nebula Player, the desktop app that runs games (Electron with a custom WebGL2 renderer).
-- **website/**: the platform site, where people discover games and press Play. It's one self-contained `index.html`.
+- **website/**: the platform site (Games, Catalog, Character, Create, Download, login). It's one self-contained `index.html`, built from `website/src/template.html`.
+- **server/**: the platform server: accounts, Stardust, the shop, avatars, play tickets, rewards and leaderboards (Node 22, no dependencies, SQLite).
 - **tools/**: generators and tests.
 
 ## Run Nebula Player
@@ -37,9 +38,24 @@ This writes two files to `engine/dist/`:
 
 Without a Windows PC, push the repo to GitHub and run **Build Nebula Player** from the Actions tab, or push a tag such as `v0.1.0`. That builds the Windows, macOS and Linux versions and attaches them as downloadable artifacts. The builds are unsigned, so Windows SmartScreen will warn ("More info", then "Run anyway") until a code-signing certificate is added.
 
-## Host the website on Render
+## Run the platform server
 
-The repo root has a `Dockerfile` (nginx serving `website/index.html`, with the game packages at `/games/`) and a `render.yaml` blueprint. On Render, choose New, then Blueprint, and pick the repo. Or create a Web Service with the Docker runtime. The container listens on Render's `$PORT` and answers health checks at `/healthz`.
+```
+node server/server.js            # http://localhost:8080  (data in server/data)
+PORT=9000 DATA_DIR=/srv/nebula node server/server.js
+```
+
+It serves the website, the game packages at `/games/<id>/`, and the API. Accounts are a username and password only, with no email. Passwords are hashed with scrypt, sessions use HttpOnly cookies, and logins are rate limited. If the page can't reach a server, as on a static host, the website switches to **demo mode**. Demo mode keeps accounts and purchases in the browser only.
+
+## Host on Render
+
+`render.yaml` sets up a Docker web service with a 1 GB persistent disk at `/var/data` for the database (persistent disks need a paid instance). In Render, choose New, then Blueprint, pick the repo, and set `PUBLIC_URL` to the site's address. Then add that address to `engine/platform.json` and rebuild Nebula Player. The app only accepts sign-ins and game downloads from hosts listed there.
+
+## How playing online works
+
+1. A logged-in player presses Play. The site asks the server for a one-time ticket and opens `nebula://play/<game>?t=<ticket>&h=<site>`.
+2. Nebula Player checks that the host is trusted and exchanges the ticket for the player's name and avatar. If the game is missing or outdated, it downloads and validates the package.
+3. At the finish, the app reports the time, wipeouts and coins with the same ticket. The server rejects impossible results: faster than the course allows, longer than the session, wrong coin counts, or a reused ticket. It also caps paid clears per game per day.
 
 ## How Play on the website reaches the app
 

@@ -12,23 +12,19 @@
  ],
  "cameraYaw": 0,
  "theme": {
-  "sky": "#1a1c2c",
-  "fog": "#5d275d",
-  "star": "#73eff7",
-  "block": "#3b5dc9",
-  "accent": "#ef7d57",
-  "fogNear": 30,
-  "fogFar": 110,
+  "sky": "#0e0820",
+  "fog": "#35194f",
+  "star": "#9fe8ff",
+  "block": "#0d69ac",
+  "accent": "#ff66cc",
+  "fogNear": 45,
+  "fogFar": 150,
   "sun": [
    0.3,
    1,
    0.6
   ],
-  "avatar": {
-   "skin": "#ffcd75",
-   "shirt": "#b13e53",
-   "pants": "#1a1c2c"
-  }
+  "night": true
  },
  "music": {
   "root": 52,
@@ -733,5 +729,8 @@
    ],
    "color": "#b13e53"
   }
- ]
+ ],
+ "version": 1,
+ "mode": "race",
+ "minTime": 5.2
 }

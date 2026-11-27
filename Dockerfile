@@ -1,16 +1,21 @@
-# Nebula website for Render (or any container host).
-# Serves the platform site plus the game packages at /games/ (for future in-app downloads).
-# Render injects $PORT; nginx's template step writes it into the config at startup.
-FROM nginx:1.27-alpine
+# Nebula platform for Render (or any container host): website + game packages + API.
+# Node 22 standard library only (SQLite via node:sqlite), so there is no npm install step.
+FROM node:22-alpine
 
-# Config template: envsubst fills in ${PORT} when the container starts.
-COPY deploy/nginx.conf.template /etc/nginx/templates/default.conf.template
+WORKDIR /app
+ENV NODE_ENV=production \
+    PORT=10000 \
+    DATA_DIR=/var/data
 
-# Site + game catalog
-COPY website/index.html /usr/share/nginx/html/index.html
-COPY engine/games/ /usr/share/nginx/html/games/
+# server + the shared engine modules it validates games with
+COPY server/server.js server/server.js
+COPY engine/renderer/js/physics.js engine/renderer/js/items.js engine/renderer/js/
+COPY engine/games/ engine/games/
+COPY website/index.html website/index.html
 
-ENV PORT=10000
+RUN mkdir -p /var/data && chown -R node:node /var/data
+USER node
+
 EXPOSE 10000
-
 HEALTHCHECK --interval=30s --timeout=3s CMD wget -qO- http://127.0.0.1:${PORT}/healthz || exit 1
+CMD ["node", "server/server.js"]

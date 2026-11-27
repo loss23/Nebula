@@ -121,14 +121,14 @@ const games = [];
   c.finish(10, { gap: 3 });
   // station decor: pylons along the route
   for (let z = 0; z > c.z; z -= 18) {
-    c.deco(-16, -6, z, 2, 24, 2, '#333c57'); c.deco(16, -4, z - 9, 2, 28, 2, '#333c57');
-    c.deco(-16, 6.5, z, 3, 1, 3, '#73eff7'); c.deco(16, 10.5, z - 9, 3, 1, 3, '#73eff7');
+    c.deco(-16, -6, z, 2, 24, 2, '#635f62'); c.deco(16, -4, z - 9, 2, 28, 2, '#635f62');
+    c.deco(-16, 6.5, z, 3, 1, 3, '#f5cd30'); c.deco(16, 10.5, z - 9, 3, 1, 3, '#f5cd30');
   }
   const g = {
     id: 'launchpad', title: 'Launchpad Obby', author: 'Nebula Team', genre: 'Obby', difficulty: 1,
     blurb: 'The classic first course. Stairs, lava steps, shuttles, spinners and a bounce pad off the station deck.',
     spawn: [0, 0, 0], cameraYaw: 0,
-    theme: { sky: '#1a1c2c', fog: '#29366f', star: '#f4f4f4', block: '#566c86', accent: '#73eff7', fogNear: 45, fogFar: 150, sun: [0.5, 1, 0.35] },
+    theme: { sky: '#2f7bd6', fog: '#cfe4f7', block: '#a3a2a5', accent: '#0d69ac', fogNear: 90, fogFar: 300, sun: [0.5, 1, 0.35], clouds: true },
     music: { root: 57, scale: [0, 3, 5, 7, 10], bpm: 132 },
     physics: {},
     parts: c.parts,
@@ -168,8 +168,7 @@ const games = [];
     id: 'moonrock', title: 'Moonrock Leap', author: 'Nebula Team', genre: 'Obby', difficulty: 2,
     blurb: 'Low gravity on a grey moon. Learn the double jump, climb the crater wall and ride the drifting rocks.',
     spawn: [0, 0, 0], cameraYaw: 0,
-    theme: { sky: '#1a1c2c', fog: '#333c57', star: '#f4f4f4', block: '#94b0c2', accent: '#a7f070', fogNear: 60, fogFar: 200, sun: [-0.4, 1, 0.5],
-      avatar: { skin: '#f4f4f4', shirt: '#f4f4f4', pants: '#94b0c2' } },
+    theme: { sky: '#070a18', fog: '#252c48', star: '#ffffff', block: '#a3a2a5', accent: '#a4bd47', fogNear: 70, fogFar: 230, sun: [-0.4, 0.8, 0.5], night: true },
     music: { root: 50, scale: [0, 2, 3, 7, 8], bpm: 104 },
     physics: { gravity: 20, jumpVelocity: 12, moveSpeed: 11, doubleJump: true, airAccel: 35 },
     parts: c.parts,
@@ -220,8 +219,7 @@ const games = [];
     id: 'neon-tower', title: 'Neon Tower', author: 'Nebula Team', genre: 'Tower', difficulty: 3,
     blurb: 'A spiral climb around a glowing column. Sweeping lasers, vanishing steps and one big bounce near the top.',
     spawn: [0, 0, 13], cameraYaw: 0,
-    theme: { sky: '#1a1c2c', fog: '#5d275d', star: '#73eff7', block: '#3b5dc9', accent: '#ef7d57', fogNear: 30, fogFar: 110, sun: [0.3, 1, 0.6],
-      avatar: { skin: '#ffcd75', shirt: '#b13e53', pants: '#1a1c2c' } },
+    theme: { sky: '#0e0820', fog: '#35194f', star: '#9fe8ff', block: '#0d69ac', accent: '#ff66cc', fogNear: 45, fogFar: 150, sun: [0.3, 1, 0.6], night: true },
     music: { root: 52, scale: [0, 3, 5, 6, 7, 10], bpm: 148 },
     physics: {},
     parts: c.parts,
@@ -255,9 +253,133 @@ const games = [];
     id: 'lava-rush', title: 'Lava Rush', author: 'Nebula Team', genre: 'Obby', difficulty: 3,
     blurb: 'A fast run over a lava sea. Narrow beams, quick shuttles and three spinners in a row.',
     spawn: [0, 0, 0], cameraYaw: 0,
-    theme: { sky: '#5d275d', fog: '#b13e53', star: '#ffcd75', block: '#333c57', accent: '#ffcd75', fogNear: 35, fogFar: 120, sun: [0.2, 1, -0.4],
-      avatar: { skin: '#ffcd75', shirt: '#38b764', pants: '#257179' } },
+    theme: { sky: '#3a1a40', fog: '#d8573a', star: '#ffd0a0', block: '#635f62', accent: '#f5cd30', fogNear: 45, fogFar: 170, sun: [0.2, 0.7, -0.4], sunColor: '#ffb27a', night: true },
     music: { root: 55, scale: [0, 1, 4, 5, 7, 8, 10], bpm: 160 },
+    physics: {},
+    parts: c.parts,
+  };
+  games.push([g, c]);
+}
+
+// 5. COIN CANYON — collect mode: explore a sunset canyon for coins
+{
+  const c = new Course();
+  const coin = (x, y, z) => c.add({ type: 'coin', pos: [x, y + 0.9, z], size: [0.9, 0.9, 0.9] });
+  c.add({ type: 'block', pos: [0, -0.5, -18], size: [44, 1, 64] }); // canyon floor
+  c.path.push({ part: c.parts[0] });
+  // floor coins
+  coin(-14, 0, 4); coin(15, 0, -2); coin(-6, 0, -30); coin(10, 0, -44); coin(0, 0, -20); coin(-18, 0, -48);
+  // stairs up to the west mesa (top y = 6)
+  c.add({ type: 'block', pos: [-12, 0.75, -6], size: [4, 1.5, 4] });
+  c.add({ type: 'block', pos: [-15, 1.5, -11], size: [4, 3, 4] });
+  c.add({ type: 'block', pos: [-12, 2.25, -16], size: [4, 4.5, 4] });
+  c.add({ type: 'block', pos: [-14, 3, -24], size: [10, 6, 10], color: '#b13e53' });
+  coin(-14, 6, -24);
+  // boost pad on the mesa, coin over the gap, east mesa
+  c.add({ type: 'boost', pos: [-11, 6.15, -24], size: [3, 0.3, 4] });
+  coin(-4, 7.6, -24);
+  c.add({ type: 'block', pos: [5, 3, -24], size: [8, 6, 8], color: '#b13e53' });
+  coin(5, 6, -24);
+  // teleporter on the floor -> spire top (y = 18) with two coins
+  c.add({ type: 'teleport', pos: [4, 0.1, -8], size: [2.4, 0.2, 2.4], target: [0, 18.2, -52] });
+  c.add({ type: 'block', pos: [0, 8.5, -52], size: [7, 19, 7], color: '#5d275d' });
+  coin(-2, 18, -51); coin(2, 18, -53);
+  // updraft: a low-gravity column by the north cliff with coins going up
+  c.add({ type: 'zone', pos: [16, 9, -40], size: [5, 18, 5], gravity: 0.18 });
+  coin(16, 5, -40); coin(16, 10, -40); coin(16, 14.5, -40);
+  c.add({ type: 'block', pos: [16, 7.5, -46.5], size: [8, 16, 8], color: '#5d275d' });
+  // a shuttle carrying a coin across the floor
+  c.add({ type: 'mover', pos: [-14, 1.5, -40], size: [4, 1, 4], to: [-2, 1.5, -40], period: 6 });
+  coin(-14, 2, -40);
+  // canyon walls for scale
+  for (let z = 8; z > -60; z -= 12) {
+    c.deco(-26, 6, z, 6, 16 + (z % 24 ? 4 : 0), 12, '#5d275d'); c.deco(26, 5, z - 6, 6, 14 + (z % 24 ? 0 : 6), 12, '#5d275d');
+  }
+  const g = {
+    id: 'coin-canyon', title: 'Coin Canyon', author: 'Nebula Team', genre: 'Adventure', difficulty: 1,
+    mode: 'collect', goal: 12,
+    blurb: 'Explore a sunset canyon and grab 12 of the 15 coins. Boost pads, a teleporter to a spire and an updraft you can float in.',
+    spawn: [0, 0, 8], cameraYaw: 0,
+    theme: { sky: '#3b6fc4', fog: '#f4b26b', block: '#da8541', accent: '#f5cd30', fogNear: 70, fogFar: 240, sun: [0.8, 0.45, 0.2], sunColor: '#ffd9a0', clouds: true },
+    music: { root: 57, scale: [0, 2, 4, 7, 9], bpm: 120 },
+    physics: {},
+    parts: c.parts,
+  };
+  games.push([g, c]);
+}
+
+// 6. RISING LAVA — survive mode: the lava tide rises and falls; stay on high ground
+{
+  const c = new Course();
+  c.add({ type: 'block', pos: [0, -0.5, 0], size: [8, 1, 8] }); // centre island, top 0
+  c.path.push({ part: c.parts[0] });
+  // tide: top goes from -1.5 to 3.5 and back every 24 s
+  c.add({ type: 'kill', pos: [0, -4.5, 0], size: [90, 6, 90], to: [0, 0.5, 0], period: 24, color: '#ff004d' });
+  // rings of pillars stepping up: tops 1.5 (floods), 3 (floods), 4.5 and 6 (safe)
+  const ring = (r, n, top, size, a0, extra) => {
+    for (let i = 0; i < n; i++) {
+      const a = a0 + (i / n) * Math.PI * 2;
+      c.add(Object.assign({ type: 'block', pos: [Math.cos(a) * r, top - 4, Math.sin(a) * r], size: [size, 8, size] }, extra ? extra(i) : {}));
+    }
+  };
+  ring(7.5, 8, 1.5, 3, 0);
+  ring(12, 8, 3, 3, Math.PI / 8);
+  ring(16.5, 6, 4.5, 3.2, Math.PI / 2, i => (i % 3 === 0 ? {} : i % 2 ? { type: 'vanish', color: '#b13e53' } : {}));
+  // the high ground: two summit platforms, each with a catch
+  c.add({ type: 'block', pos: [0, 2, -22], size: [5, 8, 5], color: '#29366f' });
+  c.add({ type: 'spinner', pos: [0, 6.9, -22], size: [5.5, 0.7, 0.7], speed: 1.5 });
+  c.add({ type: 'block', pos: [0, 2, 22], size: [5, 8, 5], color: '#29366f' });
+  c.add({ type: 'block', pos: [0, 6.5, 19.9], size: [5, 1, 1.2], to: [0, 6.5, 24.1], period: 3.4, color: '#ef7d57' }); // sweeper bar
+  const g = {
+    id: 'rising-lava', title: 'Rising Lava', author: 'Nebula Team', genre: 'Survival', difficulty: 2,
+    mode: 'survive', goal: 45,
+    blurb: 'The lava tide rises every 24 seconds. Climb to safe ground and stay alive for 45 seconds in a row.',
+    spawn: [0, 0, 0], cameraYaw: 0,
+    theme: { sky: '#160b1a', fog: '#4a1d24', star: '#ff9a7a', block: '#a3a2a5', accent: '#ff8a3c', fogNear: 50, fogFar: 160, sun: [0.3, 1, 0.4], night: true },
+    music: { root: 50, scale: [0, 1, 3, 5, 7, 8, 10], bpm: 150 },
+    physics: { killY: -10 },
+    parts: c.parts,
+  };
+  games.push([g, c]);
+}
+
+// 7. SWITCHWORKS — race with buttons: reveal bridges, cut lasers, open doors
+{
+  const c = new Course();
+  c.z = 6; c.plat(10, { w: 10 });
+  const btn = (x, y, z, targets, action) => c.add({ type: 'button', pos: [x, y + 0.15, z], size: [2, 0.3, 2], targets, action });
+  // 1) button shows a hidden bridge over the void
+  const p1 = c.plat(8, { w: 8, gap: 2 });
+  btn(2, 0, p1.pos[2], ['bridge'], 'show');
+  const bridge = c.plat(10, { w: 3, gap: 0, skip: true });
+  bridge.tag = 'bridge'; bridge.hidden = true; bridge.color = '#73eff7';
+  const p2 = c.plat(18, { w: 8, gap: 0, skip: true });
+  // 2) a laser wall; the button that cuts it sits on a side ledge
+  c.add({ type: 'kill', pos: [0, 3, p2.pos[2] - 4], size: [8, 6, 0.4], tag: 'laser' });
+  c.add({ type: 'block', pos: [7.5, 0.5, p2.pos[2] + 3], size: [4, 2, 4], color: '#29366f' });
+  btn(7.5, 1.5, p2.pos[2] + 3, ['laser'], 'hide');
+  // 3) a door; its button is up on a balcony you reach by teleporter
+  const p3 = c.plat(14, { w: 8, gap: 2 });
+  c.add({ type: 'block', pos: [0, 3, p3.pos[2] - 6], size: [8, 6, 1], tag: 'door', color: '#ef7d57' });
+  c.add({ type: 'teleport', pos: [-2.5, 0.1, p3.pos[2] + 3], size: [2, 0.2, 2], target: [-9, 7.2, p3.pos[2] + 2] });
+  c.add({ type: 'block', pos: [-9, 6.5, p3.pos[2] + 2], size: [5, 1, 5], color: '#29366f' });
+  btn(-9, 7, p3.pos[2] + 0.5, ['door'], 'hide');
+  c.plat(6, { w: 8, gap: 0, type: 'checkpoint', skip: true });
+  // 4) boost pad over a long gap
+  const p4 = c.plat(8, { w: 6, gap: 0 });
+  c.add({ type: 'boost', pos: [0, 0.15, p4.pos[2]], size: [4, 0.3, 6] });
+  c.plat(8, { w: 8, gap: 10, skip: true });
+  // 5) updraft shaft to the finish deck above
+  const p5 = c.plat(8, { w: 8, gap: 0 });
+  c.add({ type: 'zone', pos: [0, 6, p5.pos[2] - 1], size: [4, 12, 4], gravity: 0.25 });
+  c.finish(10, { gap: 1, dy: 8, skip: true });
+  for (let z = 0; z > c.z; z -= 16) { c.deco(-12, 2, z, 1, 12, 1, '#73eff7'); c.deco(12, 2, z - 8, 1, 12, 1, '#73eff7'); }
+  const g = {
+    id: 'switchworks', title: 'Switchworks', author: 'Nebula Team', genre: 'Puzzle Obby', difficulty: 2,
+    blurb: 'Hit the switches to build bridges, cut lasers and open doors. Then take a teleporter, a boost pad and an updraft to the top.',
+    spawn: [0, 0, 0], cameraYaw: 0,
+    theme: { sky: '#2f7bd6', fog: '#d8eefc', block: '#c7c7c7', accent: '#55a5af', fogNear: 90, fogFar: 300, sun: [0.4, 1, 0.5], clouds: true },
+    music: { root: 60, scale: [0, 2, 4, 5, 7, 9, 11], bpm: 126 },
     physics: {},
     parts: c.parts,
   };
@@ -270,15 +392,27 @@ const index = [];
 for (const [g, c] of games) {
   const dir = path.join(GAMES, g.id);
   fs.mkdirSync(dir, { recursive: true });
-  // round numbers to keep files small and diff-friendly
+  g.version = g.version || 1;
+  g.mode = g.mode || 'race';
+  // fastest believable clear, used by the server to reject impossible times
+  if (g.mode === 'survive') g.minTime = g.goal;
+  else if (g.mode === 'collect') g.minTime = g.goal * 0.8;
+  else {
+    let d = 0;
+    for (let i = 1; i < c.path.length; i++) { const a = c.path[i - 1].part.pos, b = c.path[i].part.pos; d += Math.hypot(b[0] - a[0], b[2] - a[2]); }
+    g.minTime = d / 30; // well above any real player's top speed
+  }
+  g.minTime = Math.round(g.minTime * 10) / 10;
   const round = v => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v);
   g.parts = g.parts.map(p => JSON.parse(JSON.stringify(p, (k, v) => round(v))));
+  const v = Physics.validateGame(g);
+  if (!v.ok) problems.push(`${g.id}: invalid package: ${v.errors.join('; ')}`);
   fs.writeFileSync(path.join(dir, 'game.json'), JSON.stringify(g, null, 1));
-  index.push({ id: g.id, title: g.title, author: g.author, blurb: g.blurb, genre: g.genre, theme: g.theme, difficulty: g.difficulty,
-    hasThumb: fs.existsSync(path.join(dir, 'thumb.png')) });
+  index.push({ id: g.id, title: g.title, author: g.author, blurb: g.blurb, genre: g.genre, mode: g.mode, goal: g.goal, theme: g.theme,
+    difficulty: g.difficulty, version: g.version, hasThumb: fs.existsSync(path.join(dir, 'thumb.png')) });
   problems = problems.concat(check(g, c));
-  console.log(`${g.id}: ${g.parts.length} parts, ${g.parts.filter(p => p.type === 'checkpoint').length} checkpoints`);
+  console.log(`${g.id}: ${g.mode}, ${g.parts.length} parts, minTime ${g.minTime}s`);
 }
 fs.writeFileSync(path.join(GAMES, 'index.json'), JSON.stringify(index, null, 1));
-if (problems.length) { console.error('REACHABILITY PROBLEMS:\n' + problems.join('\n')); process.exit(1); }
-console.log('all courses pass the reachability check');
+if (problems.length) { console.error('PROBLEMS:\n' + problems.join('\n')); process.exit(1); }
+console.log('all games are valid and pass the reachability check');

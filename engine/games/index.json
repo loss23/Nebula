@@ -5,21 +5,23 @@
   "author": "Nebula Team",
   "blurb": "The classic first course. Stairs, lava steps, shuttles, spinners and a bounce pad off the station deck.",
   "genre": "Obby",
+  "mode": "race",
   "theme": {
-   "sky": "#1a1c2c",
-   "fog": "#29366f",
-   "star": "#f4f4f4",
-   "block": "#566c86",
-   "accent": "#73eff7",
-   "fogNear": 45,
-   "fogFar": 150,
+   "sky": "#2f7bd6",
+   "fog": "#cfe4f7",
+   "block": "#a3a2a5",
+   "accent": "#0d69ac",
+   "fogNear": 90,
+   "fogFar": 300,
    "sun": [
     0.5,
     1,
     0.35
-   ]
+   ],
+   "clouds": true
   },
   "difficulty": 1,
+  "version": 1,
   "hasThumb": true
  },
  {
@@ -28,26 +30,24 @@
   "author": "Nebula Team",
   "blurb": "Low gravity on a grey moon. Learn the double jump, climb the crater wall and ride the drifting rocks.",
   "genre": "Obby",
+  "mode": "race",
   "theme": {
-   "sky": "#1a1c2c",
-   "fog": "#333c57",
-   "star": "#f4f4f4",
-   "block": "#94b0c2",
-   "accent": "#a7f070",
-   "fogNear": 60,
-   "fogFar": 200,
+   "sky": "#070a18",
+   "fog": "#252c48",
+   "star": "#ffffff",
+   "block": "#a3a2a5",
+   "accent": "#a4bd47",
+   "fogNear": 70,
+   "fogFar": 230,
    "sun": [
     -0.4,
-    1,
+    0.8,
     0.5
    ],
-   "avatar": {
-    "skin": "#f4f4f4",
-    "shirt": "#f4f4f4",
-    "pants": "#94b0c2"
-   }
+   "night": true
   },
   "difficulty": 2,
+  "version": 1,
   "hasThumb": true
  },
  {
@@ -56,26 +56,24 @@
   "author": "Nebula Team",
   "blurb": "A spiral climb around a glowing column. Sweeping lasers, vanishing steps and one big bounce near the top.",
   "genre": "Tower",
+  "mode": "race",
   "theme": {
-   "sky": "#1a1c2c",
-   "fog": "#5d275d",
-   "star": "#73eff7",
-   "block": "#3b5dc9",
-   "accent": "#ef7d57",
-   "fogNear": 30,
-   "fogFar": 110,
+   "sky": "#0e0820",
+   "fog": "#35194f",
+   "star": "#9fe8ff",
+   "block": "#0d69ac",
+   "accent": "#ff66cc",
+   "fogNear": 45,
+   "fogFar": 150,
    "sun": [
     0.3,
     1,
     0.6
    ],
-   "avatar": {
-    "skin": "#ffcd75",
-    "shirt": "#b13e53",
-    "pants": "#1a1c2c"
-   }
+   "night": true
   },
   "difficulty": 3,
+  "version": 1,
   "hasThumb": true
  },
  {
@@ -84,26 +82,104 @@
   "author": "Nebula Team",
   "blurb": "A fast run over a lava sea. Narrow beams, quick shuttles and three spinners in a row.",
   "genre": "Obby",
+  "mode": "race",
   "theme": {
-   "sky": "#5d275d",
-   "fog": "#b13e53",
-   "star": "#ffcd75",
-   "block": "#333c57",
-   "accent": "#ffcd75",
-   "fogNear": 35,
-   "fogFar": 120,
+   "sky": "#3a1a40",
+   "fog": "#d8573a",
+   "star": "#ffd0a0",
+   "block": "#635f62",
+   "accent": "#f5cd30",
+   "fogNear": 45,
+   "fogFar": 170,
    "sun": [
     0.2,
-    1,
+    0.7,
     -0.4
    ],
-   "avatar": {
-    "skin": "#ffcd75",
-    "shirt": "#38b764",
-    "pants": "#257179"
-   }
+   "sunColor": "#ffb27a",
+   "night": true
   },
   "difficulty": 3,
+  "version": 1,
+  "hasThumb": true
+ },
+ {
+  "id": "coin-canyon",
+  "title": "Coin Canyon",
+  "author": "Nebula Team",
+  "blurb": "Explore a sunset canyon and grab 12 of the 15 coins. Boost pads, a teleporter to a spire and an updraft you can float in.",
+  "genre": "Adventure",
+  "mode": "collect",
+  "goal": 12,
+  "theme": {
+   "sky": "#3b6fc4",
+   "fog": "#f4b26b",
+   "block": "#da8541",
+   "accent": "#f5cd30",
+   "fogNear": 70,
+   "fogFar": 240,
+   "sun": [
+    0.8,
+    0.45,
+    0.2
+   ],
+   "sunColor": "#ffd9a0",
+   "clouds": true
+  },
+  "difficulty": 1,
+  "version": 1,
+  "hasThumb": true
+ },
+ {
+  "id": "rising-lava",
+  "title": "Rising Lava",
+  "author": "Nebula Team",
+  "blurb": "The lava tide rises every 24 seconds. Climb to safe ground and stay alive for 45 seconds in a row.",
+  "genre": "Survival",
+  "mode": "survive",
+  "goal": 45,
+  "theme": {
+   "sky": "#160b1a",
+   "fog": "#4a1d24",
+   "star": "#ff9a7a",
+   "block": "#a3a2a5",
+   "accent": "#ff8a3c",
+   "fogNear": 50,
+   "fogFar": 160,
+   "sun": [
+    0.3,
+    1,
+    0.4
+   ],
+   "night": true
+  },
+  "difficulty": 2,
+  "version": 1,
+  "hasThumb": true
+ },
+ {
+  "id": "switchworks",
+  "title": "Switchworks",
+  "author": "Nebula Team",
+  "blurb": "Hit the switches to build bridges, cut lasers and open doors. Then take a teleporter, a boost pad and an updraft to the top.",
+  "genre": "Puzzle Obby",
+  "mode": "race",
+  "theme": {
+   "sky": "#2f7bd6",
+   "fog": "#d8eefc",
+   "block": "#c7c7c7",
+   "accent": "#55a5af",
+   "fogNear": 90,
+   "fogFar": 300,
+   "sun": [
+    0.4,
+    1,
+    0.5
+   ],
+   "clouds": true
+  },
+  "difficulty": 2,
+  "version": 1,
   "hasThumb": true
  }
 ]

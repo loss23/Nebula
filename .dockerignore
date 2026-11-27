@@ -2,8 +2,10 @@
 shots
 tools
 website/src
-engine/renderer
-engine/*.js
-engine/package*.json
+server/data
+engine/dist
+engine/build
+engine/renderer/fonts
 *.zip
 .git
+.github

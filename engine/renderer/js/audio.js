@@ -34,6 +34,11 @@
     checkpoint: () => { const c = ensure(); if (!c) return; [523, 659, 784].forEach((f, i) => tone(f, 0.12, 'square', c.currentTime + i * 0.07)); },
     finish: () => { const c = ensure(); if (!c) return; [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, 0.16, 'square', c.currentTime + i * 0.09)); },
     click: () => tone(880, 0.04, 'square', 0, 0, 0.3),
+    break: () => { const c = ensure(); if (!c) return; [520, 380, 610, 300, 450, 260].forEach((f, i) => tone(f, 0.07, 'square', c.currentTime + i * 0.035, 0, 0.35, f * 0.6)); },
+    coin: () => { const c = ensure(); if (!c) return; tone(988, 0.06, 'square', c.currentTime, 0, 0.4); tone(1319, 0.14, 'square', c.currentTime + 0.06, 0, 0.4); },
+    boost: () => tone(220, 0.3, 'sawtooth', 0, 0, 0.4, 880),
+    teleport: () => tone(1200, 0.35, 'triangle', 0, 0, 0.5, 150),
+    button: () => { const c = ensure(); if (!c) return; tone(300, 0.06, 'square', c.currentTime, 0, 0.5); tone(450, 0.1, 'square', c.currentTime + 0.07, 0, 0.5); },
   };
 
   // music: { root: midi note, scale: [semitones], bpm }

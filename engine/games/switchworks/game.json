@@ -1,0 +1,530 @@
+{
+ "id": "switchworks",
+ "title": "Switchworks",
+ "author": "Nebula Team",
+ "genre": "Puzzle Obby",
+ "difficulty": 2,
+ "blurb": "Hit the switches to build bridges, cut lasers and open doors. Then take a teleporter, a boost pad and an updraft to the top.",
+ "spawn": [
+  0,
+  0,
+  0
+ ],
+ "cameraYaw": 0,
+ "theme": {
+  "sky": "#2f7bd6",
+  "fog": "#d8eefc",
+  "block": "#c7c7c7",
+  "accent": "#55a5af",
+  "fogNear": 90,
+  "fogFar": 300,
+  "sun": [
+   0.4,
+   1,
+   0.5
+  ],
+  "clouds": true
+ },
+ "music": {
+  "root": 60,
+  "scale": [
+   0,
+   2,
+   4,
+   5,
+   7,
+   9,
+   11
+  ],
+  "bpm": 126
+ },
+ "physics": {},
+ "parts": [
+  {
+   "type": "block",
+   "pos": [
+    0,
+    -0.5,
+    1
+   ],
+   "size": [
+    10,
+    1,
+    10
+   ]
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    -0.5,
+    -10
+   ],
+   "size": [
+    8,
+    1,
+    8
+   ]
+  },
+  {
+   "type": "button",
+   "pos": [
+    2,
+    0.15,
+    -10
+   ],
+   "size": [
+    2,
+    0.3,
+    2
+   ],
+   "targets": [
+    "bridge"
+   ],
+   "action": "show"
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    -0.5,
+    -19
+   ],
+   "size": [
+    3,
+    1,
+    10
+   ],
+   "tag": "bridge",
+   "hidden": true,
+   "color": "#73eff7"
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    -0.5,
+    -33
+   ],
+   "size": [
+    8,
+    1,
+    18
+   ]
+  },
+  {
+   "type": "kill",
+   "pos": [
+    0,
+    3,
+    -37
+   ],
+   "size": [
+    8,
+    6,
+    0.4
+   ],
+   "tag": "laser"
+  },
+  {
+   "type": "block",
+   "pos": [
+    7.5,
+    0.5,
+    -30
+   ],
+   "size": [
+    4,
+    2,
+    4
+   ],
+   "color": "#29366f"
+  },
+  {
+   "type": "button",
+   "pos": [
+    7.5,
+    1.65,
+    -30
+   ],
+   "size": [
+    2,
+    0.3,
+    2
+   ],
+   "targets": [
+    "laser"
+   ],
+   "action": "hide"
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    -0.5,
+    -51
+   ],
+   "size": [
+    8,
+    1,
+    14
+   ]
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    3,
+    -57
+   ],
+   "size": [
+    8,
+    6,
+    1
+   ],
+   "tag": "door",
+   "color": "#ef7d57"
+  },
+  {
+   "type": "teleport",
+   "pos": [
+    -2.5,
+    0.1,
+    -48
+   ],
+   "size": [
+    2,
+    0.2,
+    2
+   ],
+   "target": [
+    -9,
+    7.2,
+    -49
+   ]
+  },
+  {
+   "type": "block",
+   "pos": [
+    -9,
+    6.5,
+    -49
+   ],
+   "size": [
+    5,
+    1,
+    5
+   ],
+   "color": "#29366f"
+  },
+  {
+   "type": "button",
+   "pos": [
+    -9,
+    7.15,
+    -50.5
+   ],
+   "size": [
+    2,
+    0.3,
+    2
+   ],
+   "targets": [
+    "door"
+   ],
+   "action": "hide"
+  },
+  {
+   "type": "checkpoint",
+   "pos": [
+    0,
+    -0.5,
+    -61
+   ],
+   "size": [
+    8,
+    1,
+    6
+   ],
+   "index": 0
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    -0.5,
+    -68
+   ],
+   "size": [
+    6,
+    1,
+    8
+   ]
+  },
+  {
+   "type": "boost",
+   "pos": [
+    0,
+    0.15,
+    -68
+   ],
+   "size": [
+    4,
+    0.3,
+    6
+   ]
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    -0.5,
+    -86
+   ],
+   "size": [
+    8,
+    1,
+    8
+   ]
+  },
+  {
+   "type": "block",
+   "pos": [
+    0,
+    -0.5,
+    -94
+   ],
+   "size": [
+    8,
+    1,
+    8
+   ]
+  },
+  {
+   "type": "zone",
+   "pos": [
+    0,
+    6,
+    -95
+   ],
+   "size": [
+    4,
+    12,
+    4
+   ],
+   "gravity": 0.25
+  },
+  {
+   "type": "finish",
+   "pos": [
+    0,
+    7.5,
+    -104
+   ],
+   "size": [
+    10,
+    1,
+    10
+   ]
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -12,
+    2,
+    0
+   ],
+   "size": [
+    1,
+    12,
+    1
+   ],
+   "color": "#73eff7"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    12,
+    2,
+    -8
+   ],
+   "size": [
+    1,
+    12,
+    1
+   ],
+   "color": "#73eff7"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -12,
+    2,
+    -16
+   ],
+   "size": [
+    1,
+    12,
+    1
+   ],
+   "color": "#73eff7"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    12,
+    2,
+    -24
+   ],
+   "size": [
+    1,
+    12,
+    1
+   ],
+   "color": "#73eff7"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -12,
+    2,
+    -32
+   ],
+   "size": [
+    1,
+    12,
+    1
+   ],
+   "color": "#73eff7"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    12,
+    2,
+    -40
+   ],
+   "size": [
+    1,
+    12,
+    1
+   ],
+   "color": "#73eff7"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -12,
+    2,
+    -48
+   ],
+   "size": [
+    1,
+    12,
+    1
+   ],
+   "color": "#73eff7"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    12,
+    2,
+    -56
+   ],
+   "size": [
+    1,
+    12,
+    1
+   ],
+   "color": "#73eff7"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -12,
+    2,
+    -64
+   ],
+   "size": [
+    1,
+    12,
+    1
+   ],
+   "color": "#73eff7"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    12,
+    2,
+    -72
+   ],
+   "size": [
+    1,
+    12,
+    1
+   ],
+   "color": "#73eff7"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -12,
+    2,
+    -80
+   ],
+   "size": [
+    1,
+    12,
+    1
+   ],
+   "color": "#73eff7"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    12,
+    2,
+    -88
+   ],
+   "size": [
+    1,
+    12,
+    1
+   ],
+   "color": "#73eff7"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    -12,
+    2,
+    -96
+   ],
+   "size": [
+    1,
+    12,
+    1
+   ],
+   "color": "#73eff7"
+  },
+  {
+   "type": "deco",
+   "pos": [
+    12,
+    2,
+    -104
+   ],
+   "size": [
+    1,
+    12,
+    1
+   ],
+   "color": "#73eff7"
+  }
+ ],
+ "version": 1,
+ "mode": "race",
+ "minTime": 3.5
+}

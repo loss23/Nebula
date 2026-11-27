@@ -1,59 +1,70 @@
-// HUD drawn with the 5x7 bitmap font onto a low-res 2D canvas, so text stays pixel-crisp.
+// In-game HUD, classic style: a menu bar top-left, a player-stats board top-right,
+// big outlined banner text in the middle and a controls hint at the bottom. Plain DOM, updated only on change.
 (function (root) {
   const NB = root.NB;
-
-  function text(ctx, str, x, y, opts) {
-    const s = (opts && opts.scale) || 1, color = (opts && opts.color) || '#f4f4f4';
-    const shadow = !(opts && opts.shadow === false);
-    const align = (opts && opts.align) || 'left';
-    str = String(str).toUpperCase();
-    const w = str.length * 6 * s - s;
-    if (align === 'center') x -= Math.floor(w / 2);
-    if (align === 'right') x -= w;
-    const pass = (ox, oy, col) => {
-      ctx.fillStyle = col;
-      for (let i = 0; i < str.length; i++) {
-        const g = NB.FONT[str[i]] || NB.FONT['?'];
-        for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++)
-          if (g[r] & (1 << (4 - c))) ctx.fillRect(x + ox + (i * 6 + c) * s, y + oy + r * s, s, s);
-      }
-    };
-    if (shadow) pass(s, s, '#1a1c2c');
-    pass(0, 0, color);
-    return w;
-  }
-
-  function panel(ctx, x, y, w, h) {
-    ctx.fillStyle = '#1a1c2c'; ctx.fillRect(x, y, w, h);
-    ctx.fillStyle = '#333c57'; ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
-    ctx.fillStyle = '#1a1c2c'; ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
-  }
-
   const fmt = t => {
     const m = Math.floor(t / 60), s = t - m * 60;
-    return `${m}:${s < 10 ? '0' : ''}${s.toFixed(2)}`;
+    return `${m}:${s < 10 ? '0' : ''}${s.toFixed(1)}`;
   };
+  let els = null, last = {};
+  const set = (k, el, v) => { if (last[k] !== v) { last[k] = v; el.textContent = v; } };
 
-  function draw(ctx, w, h, state) {
-    ctx.clearRect(0, 0, w, h);
-    const { world, game, banner } = state;
-    // top-left: title + checkpoint
-    panel(ctx, 4, 4, 132, 30);
-    text(ctx, game.title, 10, 9, { color: game.theme.accent });
-    const total = world.checkpoints.length;
-    text(ctx, `FLAG ${Math.max(0, world.checkpoint + 1)}/${total}`, 10, 21, { color: '#94b0c2' });
-    // top-right: timer + deaths
-    panel(ctx, w - 100, 4, 96, 30);
-    text(ctx, fmt(world.finished ? world.finishTime : world.time), w - 10, 9, { align: 'right' });
-    text(ctx, `X ${world.deaths}`, w - 10, 21, { align: 'right', color: '#ef7d57' });
-    if (banner && banner.t > 0) {
-      const a = Math.min(1, banner.t * 3);
-      ctx.globalAlpha = a;
-      text(ctx, banner.text, Math.floor(w / 2), Math.floor(h * 0.28), { align: 'center', scale: 2, color: banner.color || '#ffcd75' });
-      ctx.globalAlpha = 1;
-    }
-    if (state.hint) text(ctx, state.hint, Math.floor(w / 2), h - 14, { align: 'center', color: '#94b0c2' });
+  function mount(container) {
+    container.innerHTML = `
+      <div class="hud-bar"><button data-act="menu">Menu</button><button data-act="reset">Reset</button><button data-act="help">Help</button><span class="hud-title"></span></div>
+      <table class="hud-board"><thead><tr><th>Player</th><th class="hud-stat-name">Stage</th><th>Wipeouts</th></tr></thead>
+        <tbody><tr><td class="hud-name"></td><td class="hud-stat"></td><td class="hud-deaths"></td></tr></tbody>
+        <tfoot><tr><td colspan="3"><span class="hud-goal"></span><span class="hud-time"></span></td></tr></tfoot></table>
+      <div class="hud-meter"><i></i></div>
+      <div class="hud-banner"></div>
+      <div class="hud-hint"></div>
+      <div class="hud-flash"></div>
+      <div class="hud-help" hidden><h3>Controls</h3>
+        <p><b>W A S D</b> move &nbsp; <b>Space</b> jump (hold for higher)</p>
+        <p><b>Right-drag</b> or <b>Q / E</b> turn the camera &nbsp; <b>Mouse wheel</b> zoom</p>
+        <p><b>R</b> reset character &nbsp; <b>M</b> mute &nbsp; <b>Esc</b> menu</p>
+        <p class="hud-help-mode"></p><button data-act="help">Close</button></div>`;
+    els = {};
+    for (const k of ['title', 'name', 'stat-name', 'stat', 'deaths', 'goal', 'time', 'meter', 'banner', 'hint', 'flash', 'help', 'help-mode'])
+      els[k] = container.querySelector('.hud-' + k);
+    last = {};
   }
 
-  NB.HUD = { draw, text, panel, fmt };
+  const MODE_HELP = {
+    race: 'Goal: reach the gold finish arch. Green flags are checkpoints.',
+    collect: 'Goal: collect the coins. Spinning gold blocks are coins.',
+    survive: 'Goal: stay alive until the timer fills. Dying restarts the count.',
+  };
+
+  function update(state) {
+    if (!els) return;
+    const { world: w, game, banner, player, hint, flash } = state;
+    set('title', els.title, game.title);
+    set('name', els.name, player || 'Guest');
+    let statName = 'Stage', stat = `${Math.max(0, w.checkpoint + 1)}/${w.checkpoints.length}`, goal = '';
+    if (w.mode === 'collect') { statName = 'Coins'; stat = `${w.coins}/${w.goal}`; goal = 'Collect the coins'; }
+    else if (w.mode === 'survive') { statName = 'Survived'; stat = `${Math.floor(w.streak)}s`; goal = `Survive ${w.goal}s`; }
+    else { goal = w.coinsTotal ? `Coins ${w.coins}/${w.coinsTotal}` : 'Reach the finish'; }
+    set('stat-name', els['stat-name'], statName);
+    set('stat', els.stat, stat);
+    set('deaths', els.deaths, String(w.deaths));
+    set('goal', els.goal, goal);
+    set('time', els.time, fmt(w.finished ? w.finishTime : w.time));
+    const pct = w.mode === 'survive' ? Math.min(100, (w.streak / w.goal) * 100) : -1;
+    if (last.pct !== Math.round(pct)) {
+      last.pct = Math.round(pct);
+      els.meter.hidden = pct < 0;
+      els.meter.firstChild.style.width = pct + '%';
+    }
+    set('banner', els.banner, banner && banner.t > 0 ? banner.text : '');
+    els.banner.style.opacity = banner && banner.t > 0 ? Math.min(1, banner.t * 3) : 0;
+    els.banner.style.color = (banner && banner.color) || '#fff';
+    set('hint', els.hint, hint || '');
+    els.flash.style.opacity = flash > 0 ? Math.min(0.6, flash * 2) : 0;
+    set('help-mode', els['help-mode'], MODE_HELP[w.mode]);
+  }
+
+  function toggleHelp(on) { if (els) els.help.hidden = on == null ? !els.help.hidden : !on; return els && !els.help.hidden; }
+
+  NB.HUD = { mount, update, fmt, toggleHelp };
 })(window);

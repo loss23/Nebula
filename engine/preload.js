@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('nebula', {
   listGames: () => ipcRenderer.invoke('games:list'),
-  loadGame: id => ipcRenderer.invoke('games:load', id),
-  onLaunch: cb => ipcRenderer.on('launch', (_e, id) => cb(id)),
+  start: req => ipcRenderer.invoke('platform:start', req),
+  report: result => ipcRenderer.invoke('platform:result', result),
+  onLaunch: cb => ipcRenderer.on('launch', (_e, req) => cb(req)),
 });

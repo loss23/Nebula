@@ -40,6 +40,8 @@ function tryJump(game, A, B) {
 for (const meta of index) {
   const game = JSON.parse(fs.readFileSync(path.join(GAMES, meta.id, 'game.json'), 'utf8'));
   game.physics = game.physics || {};
+  // this bot follows the authored part order, which only matches the route in linear race courses
+  if ((game.mode || 'race') !== 'race' || game.parts.some(p => ['button', 'teleport', 'zone', 'boost'].includes(p.type))) { console.log(`${game.id}: skipped (non-linear; covered by feature-test.js)`); continue; }
   const SOLIDS = ['block', 'checkpoint', 'finish', 'vanish', 'conveyor', 'bounce', 'mover'];
   // reconstruct the course order: solid parts in authored order, skipping the tower column
   const route = game.parts.filter(p => SOLIDS.includes(p.type) && !(p.size[1] > 15));

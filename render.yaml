@@ -1,10 +1,22 @@
 # Render Blueprint: New > Blueprint, point it at this repo.
+# Accounts, Stardust and leaderboards live in SQLite on the persistent disk at /var/data.
+# Persistent disks need a paid instance type; on the free plan data resets on every deploy.
 services:
   - type: web
     name: nebula-site
     runtime: docker
     dockerfilePath: ./Dockerfile
     dockerContext: .
-    plan: free
+    plan: starter
     healthCheckPath: /healthz
     autoDeploy: true
+    envVars:
+      - key: DATA_DIR
+        value: /var/data
+      # set this to your public URL so play links name the right host, e.g. https://nebula-site.onrender.com
+      - key: PUBLIC_URL
+        sync: false
+    disk:
+      name: nebula-data
+      mountPath: /var/data
+      sizeGB: 1

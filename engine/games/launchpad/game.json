@@ -12,18 +12,18 @@
  ],
  "cameraYaw": 0,
  "theme": {
-  "sky": "#1a1c2c",
-  "fog": "#29366f",
-  "star": "#f4f4f4",
-  "block": "#566c86",
-  "accent": "#73eff7",
-  "fogNear": 45,
-  "fogFar": 150,
+  "sky": "#2f7bd6",
+  "fog": "#cfe4f7",
+  "block": "#a3a2a5",
+  "accent": "#0d69ac",
+  "fogNear": 90,
+  "fogFar": 300,
   "sun": [
    0.5,
    1,
    0.35
-  ]
+  ],
+  "clouds": true
  },
  "music": {
   "root": 57,
@@ -491,7 +491,7 @@
     24,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -505,7 +505,7 @@
     28,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -519,7 +519,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -533,7 +533,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -547,7 +547,7 @@
     24,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -561,7 +561,7 @@
     28,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -575,7 +575,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -589,7 +589,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -603,7 +603,7 @@
     24,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -617,7 +617,7 @@
     28,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -631,7 +631,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -645,7 +645,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -659,7 +659,7 @@
     24,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -673,7 +673,7 @@
     28,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -687,7 +687,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -701,7 +701,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -715,7 +715,7 @@
     24,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -729,7 +729,7 @@
     28,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -743,7 +743,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -757,7 +757,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -771,7 +771,7 @@
     24,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -785,7 +785,7 @@
     28,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -799,7 +799,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -813,7 +813,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -827,7 +827,7 @@
     24,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -841,7 +841,7 @@
     28,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -855,7 +855,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -869,7 +869,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -883,7 +883,7 @@
     24,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -897,7 +897,7 @@
     28,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -911,7 +911,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -925,7 +925,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -939,7 +939,7 @@
     24,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -953,7 +953,7 @@
     28,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -967,7 +967,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -981,7 +981,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -995,7 +995,7 @@
     24,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -1009,7 +1009,7 @@
     28,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -1023,7 +1023,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -1037,7 +1037,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -1051,7 +1051,7 @@
     24,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -1065,7 +1065,7 @@
     28,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -1079,7 +1079,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -1093,7 +1093,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -1107,7 +1107,7 @@
     24,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -1121,7 +1121,7 @@
     28,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -1135,7 +1135,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -1149,7 +1149,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -1163,7 +1163,7 @@
     24,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -1177,7 +1177,7 @@
     28,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -1191,7 +1191,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -1205,7 +1205,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -1219,7 +1219,7 @@
     24,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -1233,7 +1233,7 @@
     28,
     2
    ],
-   "color": "#333c57"
+   "color": "#635f62"
   },
   {
    "type": "deco",
@@ -1247,7 +1247,7 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   },
   {
    "type": "deco",
@@ -1261,7 +1261,10 @@
     1,
     3
    ],
-   "color": "#73eff7"
+   "color": "#f5cd30"
   }
- ]
+ ],
+ "version": 1,
+ "mode": "race",
+ "minTime": 7.8
 }

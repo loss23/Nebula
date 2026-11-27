@@ -36,8 +36,16 @@ for (const g of games) {
   // jump to a mid-course view for the thumbnail: put the player on the 2nd checkpoint
   await page.evaluate(() => {
     const s = NBTest.session, w = s.world, cp = w.checkpoints[1] || w.checkpoints[0];
-    w.player.pos = [cp.pos[0], cp.pos[1] + cp.size[1] / 2, cp.pos[2]];
-    s.cam.target = w.player.pos.slice(); s.cam.target[1] += 1.6; s.cam.yaw = 0.5; s.cam.pitch = 0.38;
+    const shots = { // hand-picked views for games without a useful checkpoint
+      'coin-canyon': { at: [-14, 6, -21], yaw: 2.4, pitch: 0.3 },
+      'rising-lava': { at: [0, 4.5, 16.5], yaw: 0.2, pitch: 0.45, time: 9 },
+      'switchworks': { at: [0, 0, -40], yaw: 0.5, pitch: 0.35 },
+    };
+    const v = shots[s.game.id];
+    w.player.freeze = 0; s.deathAt = null; s.debris = []; s.shield = 0; s.cam.dist = 14;
+    if (v) { w.player.pos = v.at.slice(); if (v.time) w.time = v.time; }
+    else w.player.pos = [cp.pos[0], cp.pos[1] + cp.size[1] / 2, cp.pos[2]];
+    s.cam.target = w.player.pos.slice(); s.cam.target[1] += 1.6; s.cam.yaw = v ? v.yaw : 0.5; s.cam.pitch = v ? v.pitch : 0.38;
   });
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${OUT}/${g.id}-mid.png` });

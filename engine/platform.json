@@ -1,0 +1,6 @@
+{
+  "hosts": [
+    "http://localhost:8080"
+  ],
+  "_comment": "Platform servers this app trusts for sign-in, avatars and game downloads. Add your Render URL, e.g. https://nebula-site.onrender.com, then rebuild."
+}
